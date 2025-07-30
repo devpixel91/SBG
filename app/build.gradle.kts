@@ -105,6 +105,9 @@ dependencies {
     //datastore
     implementation (libs.androidx.datastore.preferences)
 
+    // Google AdMob
+    implementation("com.google.android.gms:play-services-ads:24.5.0")
+
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

@@ -19,8 +19,12 @@ object Routes {
 }
 
 @Composable
-fun AppNavGraph(navController: NavHostController) {
-    NavHost(navController = navController, startDestination = Routes.CHAPTER_LIST) {
+fun AppNavGraph(navController: NavHostController, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
+    NavHost(
+        navController = navController, 
+        startDestination = Routes.CHAPTER_LIST,
+        modifier = modifier
+    ) {
 
         composable(Routes.CHAPTER_LIST) {
             val vm: ChapterListViewModel = hiltViewModel()

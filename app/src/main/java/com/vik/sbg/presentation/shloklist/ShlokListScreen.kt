@@ -1,20 +1,33 @@
 package com.vik.sbg.presentation.shloklist
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vik.sbg.domain.model.Shlok
+import com.vik.sbg.ui.components.*
+import com.vik.sbg.ui.theme.*
 
 @Composable
 fun ShlokListScreen(
@@ -23,23 +36,271 @@ fun ShlokListScreen(
     onShlokClick: (Int) -> Unit
 ) {
     val shloks by viewModel.shloks.collectAsState()
+    var searchQuery by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         viewModel.fetchShloks(chapter)
     }
 
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        items(shloks) { shlok ->
-            Card(
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Beautiful background
+        ParchmentBackground()
+        
+        Column(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            // Top Bar with Chapter Info
+            ChapterTopBar(chapter = chapter)
+            
+            // Search Bar
+            CompactSearchBar(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                placeholder = "श्लोक सर्च करें..."
+            )
+            
+            // Shloks List
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(bottom = 16.dp)
+            ) {
+                itemsIndexed(shloks.filter { 
+                    searchQuery.isEmpty() || 
+                    it.text.contains(searchQuery, ignoreCase = true) ||
+                    it.number.toString().contains(searchQuery)
+                }) { index, shlok ->
+                    EnhancedShlokCard(
+                        shlok = shlok,
+                        chapter = chapter,
+                        index = index,
+                        onClick = { onShlokClick(shlok.number) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChapterTopBar(chapter: Int) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        color = SecondaryOrange,
+        shape = RoundedCornerShape(16.dp),
+        shadowElevation = 6.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ChapterImageComponent(
+                chapterNumber = chapter,
+                modifier = Modifier.size(50.dp)
+            )
+            
+            Spacer(modifier = Modifier.width(16.dp))
+            
+            Column {
+                Text(
+                    text = "अध्याय $chapter",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+                Text(
+                    text = "श्लोकों की सूची",
+                    fontSize = 14.sp,
+                    color = Color.White.copy(alpha = 0.9f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun EnhancedShlokCard(
+    shlok: Shlok,
+    chapter: Int,
+    index: Int,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .shadow(
+                elevation = 6.dp,
+                shape = RoundedCornerShape(16.dp),
+                spotColor = SecondaryOrange.copy(alpha = 0.3f)
+            )
+            .clip(RoundedCornerShape(16.dp))
+            .clickable { onClick() },
+        colors = CardDefaults.cardColors(
+            containerColor = CreamBackground
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 6.dp
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Shlok Number Badge
+            Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(8.dp)
-                    .clickable { onShlokClick(shlok.number) }
+                    .size(50.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                SecondaryOrange,
+                                SecondaryOrange.copy(alpha = 0.8f)
+                            )
+                        )
+                    ),
+                color = androidx.compose.ui.graphics.Color.Transparent
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "${shlok.number}",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
+            }
+            
+            Spacer(modifier = Modifier.width(16.dp))
+            
+            // Shlok Content
+            Column(
+                modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = "श्लोक ${shlok.number}: ${shlok.text.take(30)}...",
-                    modifier = Modifier.padding(16.dp),
-                    fontSize = 16.sp
+                    text = "श्लोक ${shlok.number}",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = DarkBrown
+                )
+                
+                Spacer(modifier = Modifier.height(4.dp))
+                
+                Text(
+                    text = shlok.text,
+                    fontSize = 13.sp,
+                    color = WarmBrown,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                
+                Spacer(modifier = Modifier.height(8.dp))
+                
+                // Chapter indicator
+                Surface(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(
+                                    PrimaryOrange.copy(alpha = 0.2f),
+                                    SecondaryOrange.copy(alpha = 0.2f)
+                                )
+                            )
+                        ),
+                    color = androidx.compose.ui.graphics.Color.Transparent
+                ) {
+                    Text(
+                        text = "अध्याय $chapter",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = PrimaryOrange,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+            }
+            
+            Spacer(modifier = Modifier.width(8.dp))
+            
+            // Arrow icon
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = "View shlok",
+                tint = SecondaryOrange,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun CompactShlokCard(
+    shlok: Shlok,
+    index: Int,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .shadow(
+                elevation = 4.dp,
+                shape = RoundedCornerShape(12.dp)
+            )
+            .clip(RoundedCornerShape(12.dp))
+            .clickable { onClick() },
+        colors = CardDefaults.cardColors(
+            containerColor = CreamBackground
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Shlok number
+            Surface(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(SecondaryOrange),
+                color = SecondaryOrange
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "${shlok.number}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
+            }
+            
+            Spacer(modifier = Modifier.width(12.dp))
+            
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = "श्लोक ${shlok.number}",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = DarkBrown
+                )
+                
+                Text(
+                    text = shlok.text,
+                    fontSize = 11.sp,
+                    color = WarmBrown,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

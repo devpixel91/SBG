@@ -1,0 +1,14 @@
+{
+  "shlokas": [
+    {
+      "number": 1,
+      "text": "Sample Sanskrit Shlok",
+      "meaning": "Sample Hindi Meaning"
+    },
+    {
+      "number": 2,
+      "text": "Another Sample Sanskrit Shlok",
+      "meaning": "Another Sample Hindi Meaning"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+package com.vik.sbg.presentation
+
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.vik.sbg.presentation.chapterlist.ChapterListScreen
+import com.vik.sbg.presentation.chapterlist.ChapterListViewModel
+import com.vik.sbg.presentation.shlokdetails.ShlokDetailScreen
+import com.vik.sbg.presentation.shlokdetails.ShlokDetailViewModel
+import com.vik.sbg.presentation.shloklist.ShlokListScreen
+import com.vik.sbg.presentation.shloklist.ShlokListViewModel
+
+object Routes {
+    const val CHAPTER_LIST = "chapter_list"
+    const val SHLOK_LIST = "shlok_list"
+    const val SHLOK_DETAIL = "shlok_detail"
+}
+
+@Composable
+fun AppNavGraph(navController: NavHostController) {
+    NavHost(navController = navController, startDestination = Routes.CHAPTER_LIST) {
+
+        composable(Routes.CHAPTER_LIST) {
+            val vm: ChapterListViewModel = hiltViewModel()
+            ChapterListScreen(viewModel = vm) { chapterNumber ->
+                navController.navigate("${Routes.SHLOK_LIST}/$chapterNumber")
+            }
+        }
+
+        composable("${Routes.SHLOK_LIST}/{chapter}") { backStackEntry ->
+            val chapter = backStackEntry.arguments?.getString("chapter")?.toIntOrNull() ?: 1
+            val vm: ShlokListViewModel = hiltViewModel()
+            ShlokListScreen(chapter = chapter, viewModel = vm) { shlokNumber ->
+                navController.navigate("${Routes.SHLOK_DETAIL}/$chapter/$shlokNumber")
+            }
+        }
+
+        composable("${Routes.SHLOK_DETAIL}/{chapter}/{shlokNumber}") { backStackEntry ->
+            val chapter = backStackEntry.arguments?.getString("chapter")?.toIntOrNull() ?: 1
+            val shlok = backStackEntry.arguments?.getString("shlokNumber")?.toIntOrNull() ?: 1
+            val vm: ShlokDetailViewModel = hiltViewModel()
+            ShlokDetailScreen(chapter = chapter, shlokNumber = shlok, viewModel = vm)
+        }
+    }
+}

@@ -2,8 +2,12 @@ package com.vik.sbg.presentation.shlokdetails
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vik.sbg.data.local.FavoriteShlok
 import com.vik.sbg.domain.model.Shlok
 import com.vik.sbg.domain.usecase.GetShlokDetailUseCase
+import com.vik.sbg.domain.usecase.AddToFavoritesUseCase
+import com.vik.sbg.domain.usecase.RemoveFromFavoritesUseCase
+import com.vik.sbg.domain.usecase.IsFavoriteUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -11,15 +15,72 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ShlokDetailViewModel @Inject constructor(
-    private val getShlokDetailUseCase: GetShlokDetailUseCase
+    private val getShlokDetailUseCase: GetShlokDetailUseCase,
+    private val addToFavoritesUseCase: AddToFavoritesUseCase,
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
+    private val isFavoriteUseCase: IsFavoriteUseCase
 ) : ViewModel() {
 
     private val _shlok = MutableStateFlow<Shlok?>(null)
     val shlok: StateFlow<Shlok?> = _shlok
+    
+    private val _isFavorite = MutableStateFlow(false)
+    val isFavorite: StateFlow<Boolean> = _isFavorite
 
     fun fetchShlokDetail(chapter: Int, shlokNumber: Int) {
         viewModelScope.launch {
             _shlok.value = getShlokDetailUseCase(chapter, shlokNumber)
+        }
+    }
+    
+    fun checkIfFavorite(chapter: Int, shlokNumber: Int) {
+        viewModelScope.launch {
+            _isFavorite.value = isFavoriteUseCase(chapter, shlokNumber)
+        }
+    }
+    
+    fun addToFavorites(chapter: Int, shlokNumber: Int, shlok: Shlok) {
+        viewModelScope.launch {
+            val favoriteShlok = FavoriteShlok(
+                chapterNumber = chapter,
+                shlokNumber = shlokNumber,
+                shlokText = shlok.text,
+                shlokMeaning = shlok.meaning,
+                chapterTitle = getChapterTitle(chapter)
+            )
+            addToFavoritesUseCase(favoriteShlok)
+            _isFavorite.value = true
+        }
+    }
+    
+    fun removeFromFavorites(chapter: Int, shlokNumber: Int) {
+        viewModelScope.launch {
+            removeFromFavoritesUseCase(chapter, shlokNumber)
+            _isFavorite.value = false
+        }
+    }
+    
+    private fun getChapterTitle(chapter: Int): String {
+        return when (chapter) {
+            1 -> "अर्जुन विषाद योग"
+            2 -> "सांख्य योग"
+            3 -> "कर्म योग"
+            4 -> "ज्ञान कर्म संन्यास योग"
+            5 -> "कर्म संन्यास योग"
+            6 -> "आत्म संयम योग"
+            7 -> "ज्ञान विज्ञान योग"
+            8 -> "अक्षर ब्रह्म योग"
+            9 -> "राज विद्या राज गुह्य योग"
+            10 -> "विभूति योग"
+            11 -> "विश्वरूप दर्शन योग"
+            12 -> "भक्ति योग"
+            13 -> "क्षेत्र क्षेत्रज्ञ विभाग योग"
+            14 -> "गुण त्रय विभाग योग"
+            15 -> "पुरुषोत्तम योग"
+            16 -> "दैवासुर सम्पद्विभाग योग"
+            17 -> "श्रद्धात्रय विभाग योग"
+            18 -> "मोक्ष संन्यास योग"
+            else -> "अध्याय $chapter"
         }
     }
 }

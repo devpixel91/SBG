@@ -104,6 +104,9 @@ dependencies {
 
     //datastore
     implementation (libs.androidx.datastore.preferences)
+    
+    // WorkManager
+    implementation("androidx.work:work-runtime-ktx:2.9.0")
 
     // Google AdMob
     implementation("com.google.android.gms:play-services-ads:24.5.0")

@@ -10,12 +10,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.rememberNavController
 import com.vik.sbg.presentation.AppNavGraph
+import com.vik.sbg.presentation.Routes
+import com.vik.sbg.ui.components.EnhancedBottomNavigation
 import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
 import com.vik.sbg.util.AdManager
+import com.vik.sbg.util.NotificationService
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -23,10 +30,41 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        
+        // Handle notification intent
+        handleNotificationIntent(intent)
+        
         setContent {
             val navHostController = rememberNavController()
+            var currentRoute by remember { mutableStateOf(Routes.CHAPTER_LIST) }
+            
             ShreemadBhagwatGeetaTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    bottomBar = {
+                        EnhancedBottomNavigation(
+                            currentRoute = currentRoute,
+                            onItemClick = { route ->
+                                currentRoute = route
+                                when (route) {
+                                    Routes.CHAPTER_LIST -> navHostController.navigate(Routes.CHAPTER_LIST) {
+                                        popUpTo(navHostController.graph.startDestinationId) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                    Routes.FAVORITES -> navHostController.navigate(Routes.FAVORITES) {
+                                        launchSingleTop = true
+                                    }
+                                    Routes.DAILY_SHLOK -> navHostController.navigate(Routes.DAILY_SHLOK) {
+                                        launchSingleTop = true
+                                    }
+                                }
+                            }
+                        )
+                    }
+                ) { innerPadding ->
                     AppNavGraph(
                         navController = navHostController,
                         modifier = Modifier.padding(innerPadding)
@@ -38,8 +76,19 @@ class MainActivity : ComponentActivity() {
                     // Delay to ensure app is fully loaded
                     kotlinx.coroutines.delay(1000)
                     AdManager.showAppOpenAd(this@MainActivity)
+                    
+                    // Schedule daily notifications
+                    NotificationService.scheduleDailyNotification(this@MainActivity)
                 }
             }
+        }
+    }
+    
+    private fun handleNotificationIntent(intent: android.content.Intent) {
+        if (intent.getBooleanExtra("open_daily_shlok", false)) {
+            val chapter = intent.getIntExtra("chapter", 1)
+            val shlok = intent.getIntExtra("shlok", 1)
+            // Navigate to daily shlok or specific shlok
         }
     }
 }

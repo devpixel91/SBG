@@ -11,11 +11,17 @@ import com.vik.sbg.presentation.shlokdetails.ShlokDetailScreen
 import com.vik.sbg.presentation.shlokdetails.ShlokDetailViewModel
 import com.vik.sbg.presentation.shloklist.ShlokListScreen
 import com.vik.sbg.presentation.shloklist.ShlokListViewModel
+import com.vik.sbg.presentation.favorites.FavoritesScreen
+import com.vik.sbg.presentation.favorites.FavoritesViewModel
+import com.vik.sbg.presentation.dailyshlok.DailyShlokScreen
+import com.vik.sbg.presentation.dailyshlok.DailyShlokViewModel
 
 object Routes {
     const val CHAPTER_LIST = "chapter_list"
     const val SHLOK_LIST = "shlok_list"
     const val SHLOK_DETAIL = "shlok_detail"
+    const val FAVORITES = "favorites"
+    const val DAILY_SHLOK = "daily_shlok"
 }
 
 @Composable
@@ -46,6 +52,20 @@ fun AppNavGraph(navController: NavHostController, modifier: androidx.compose.ui.
             val shlok = backStackEntry.arguments?.getString("shlokNumber")?.toIntOrNull() ?: 1
             val vm: ShlokDetailViewModel = hiltViewModel()
             ShlokDetailScreen(chapter = chapter, shlokNumber = shlok, viewModel = vm)
+        }
+        
+        composable(Routes.FAVORITES) {
+            val vm: FavoritesViewModel = hiltViewModel()
+            FavoritesScreen(viewModel = vm) { chapter, shlok ->
+                navController.navigate("${Routes.SHLOK_DETAIL}/$chapter/$shlok")
+            }
+        }
+        
+        composable(Routes.DAILY_SHLOK) {
+            val vm: DailyShlokViewModel = hiltViewModel()
+            DailyShlokScreen(viewModel = vm) { chapter, shlok ->
+                navController.navigate("${Routes.SHLOK_DETAIL}/$chapter/$shlok")
+            }
         }
     }
 }

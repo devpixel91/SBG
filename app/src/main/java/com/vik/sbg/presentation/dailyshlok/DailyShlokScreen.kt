@@ -97,7 +97,7 @@ fun DailyShlokScreen(
                         color = Color.Red
                     )
                     Text(
-                        text = dailyShlokState.error,
+                        text = dailyShlokState.error ?: "अज्ञात त्रुटि",
                         fontSize = 14.sp,
                         color = Color.Gray,
                         textAlign = TextAlign.Center,

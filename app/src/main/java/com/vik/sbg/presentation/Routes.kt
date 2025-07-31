@@ -15,6 +15,8 @@ import com.vik.sbg.presentation.favorites.FavoritesScreen
 import com.vik.sbg.presentation.favorites.FavoritesViewModel
 import com.vik.sbg.presentation.dailyshlok.DailyShlokScreen
 import com.vik.sbg.presentation.dailyshlok.DailyShlokViewModel
+import com.vik.sbg.presentation.otherapps.OtherAppsScreen
+import com.vik.sbg.presentation.otherapps.OtherAppsViewModel
 
 object Routes {
     const val CHAPTER_LIST = "chapter_list"
@@ -22,6 +24,7 @@ object Routes {
     const val SHLOK_DETAIL = "shlok_detail"
     const val FAVORITES = "favorites"
     const val DAILY_SHLOK = "daily_shlok"
+    const val OTHER_APPS = "other_apps"
 }
 
 @Composable
@@ -66,6 +69,11 @@ fun AppNavGraph(navController: NavHostController, modifier: androidx.compose.ui.
             DailyShlokScreen(viewModel = vm) { chapter, shlok ->
                 navController.navigate("${Routes.SHLOK_DETAIL}/$chapter/$shlok")
             }
+        }
+        
+        composable(Routes.OTHER_APPS) {
+            val vm: OtherAppsViewModel = hiltViewModel()
+            OtherAppsScreen(viewModel = vm)
         }
     }
 }

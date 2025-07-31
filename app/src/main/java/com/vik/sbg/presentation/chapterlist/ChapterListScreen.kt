@@ -30,7 +30,6 @@ fun ChapterListScreen(
 ) {
     val chapters by viewModel.chapters.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
-    var currentRoute by remember { mutableStateOf("chapter_list") }
 
     LaunchedEffect(Unit) {
         viewModel.fetchChapters()
@@ -61,7 +60,7 @@ fun ChapterListScreen(
             // Chapters List
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = 80.dp) // Space for bottom nav
+                contentPadding = PaddingValues(bottom = 16.dp) // Reduced padding since no bottom nav here
             ) {
                 itemsIndexed(chapters.filter { 
                     searchQuery.isEmpty() || 
@@ -75,12 +74,6 @@ fun ChapterListScreen(
                     )
                 }
             }
-            
-            // Bottom Navigation
-            EnhancedBottomNavigation(
-                currentRoute = currentRoute,
-                onItemClick = { route -> currentRoute = route }
-            )
         }
     }
 }

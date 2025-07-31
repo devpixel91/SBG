@@ -49,7 +49,7 @@ fun EnhancedBottomNavigation(
         BottomNavItem(
             title = "आज का श्लोक",
             icon = Icons.Default.Today,
-            route = "verse_of_day"
+            route = "daily_shlok"
         ),
         BottomNavItem(
             title = "अन्य ऍप्स",
@@ -165,7 +165,7 @@ fun CompactBottomNavigation(
     val navItems = listOf(
         BottomNavItem("अध्याय", Icons.Default.Book, "chapter_list"),
         BottomNavItem("फेवरेट", Icons.Default.Star, "favorites"),
-        BottomNavItem("आज का श्लोक", Icons.Default.Today, "verse_of_day"),
+        BottomNavItem("आज का श्लोक", Icons.Default.Today, "daily_shlok"),
         BottomNavItem("ऍप्स", Icons.Default.Download, "other_apps")
     )
     

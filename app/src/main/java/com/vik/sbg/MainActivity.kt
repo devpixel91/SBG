@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavDestination.Companion.hierarchy
 import com.vik.sbg.presentation.AppNavGraph
 import com.vik.sbg.presentation.Routes
 import com.vik.sbg.ui.components.EnhancedBottomNavigation
@@ -38,6 +39,15 @@ class MainActivity : ComponentActivity() {
             val navHostController = rememberNavController()
             var currentRoute by remember { mutableStateOf(Routes.CHAPTER_LIST) }
             
+            // Track current route from navigation
+            LaunchedEffect(navHostController) {
+                navHostController.addOnDestinationChangedListener { _, destination, _ ->
+                    currentRoute = destination.route ?: Routes.CHAPTER_LIST
+                }
+            }
+            
+
+            
             ShreemadBhagwatGeetaTheme {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -47,18 +57,27 @@ class MainActivity : ComponentActivity() {
                             onItemClick = { route ->
                                 currentRoute = route
                                 when (route) {
-                                    Routes.CHAPTER_LIST -> navHostController.navigate(Routes.CHAPTER_LIST) {
-                                        popUpTo(navHostController.graph.startDestinationId) {
-                                            saveState = true
+                                    Routes.CHAPTER_LIST -> {
+                                        // Navigate to chapter list and clear entire back stack
+                                        navHostController.navigate(Routes.CHAPTER_LIST) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
                                         }
-                                        launchSingleTop = true
-                                        restoreState = true
                                     }
-                                    Routes.FAVORITES -> navHostController.navigate(Routes.FAVORITES) {
-                                        launchSingleTop = true
+                                    Routes.FAVORITES -> {
+                                        navHostController.navigate(Routes.FAVORITES) {
+                                            launchSingleTop = true
+                                        }
                                     }
-                                    Routes.DAILY_SHLOK -> navHostController.navigate(Routes.DAILY_SHLOK) {
-                                        launchSingleTop = true
+                                    Routes.DAILY_SHLOK -> {
+                                        navHostController.navigate(Routes.DAILY_SHLOK) {
+                                            launchSingleTop = true
+                                        }
+                                    }
+                                    Routes.OTHER_APPS -> {
+                                        navHostController.navigate(Routes.OTHER_APPS) {
+                                            launchSingleTop = true
+                                        }
                                     }
                                 }
                             }

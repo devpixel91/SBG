@@ -21,7 +21,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import com.vik.sbg.ui.theme.PrimaryOrange
+import com.vik.sbg.R
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -107,6 +111,34 @@ fun DailyShlokScreen(
             }
         } else {
             dailyShlokState.dailyShlok?.let { dailyShlok ->
+                // Krishna and Arjuna Image
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.krishna_arjuna),
+                            contentDescription = "Krishna and Arjuna",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                        // Overlay for better text readability
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = 0.3f))
+                        )
+                    }
+                }
+                
                 // Chapter Info Card
                 Card(
                     modifier = Modifier
@@ -155,10 +187,11 @@ fun DailyShlokScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = dailyShlok.shlokText,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Medium,
-                            lineHeight = 24.sp,
-                            textAlign = TextAlign.Center
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            lineHeight = 28.sp,
+                            textAlign = TextAlign.Center,
+                            color = Color.DarkGray
                         )
                     }
                 }
@@ -183,9 +216,11 @@ fun DailyShlokScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = dailyShlok.shlokMeaning,
-                            fontSize = 15.sp,
-                            lineHeight = 22.sp,
-                            textAlign = TextAlign.Justify
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Normal,
+                            lineHeight = 24.sp,
+                            textAlign = TextAlign.Justify,
+                            color = Color.Gray
                         )
                     }
                 }
@@ -268,6 +303,9 @@ fun DailyShlokScreen(
                 }
             }
         }
+        
+        // Add bottom padding to prevent overlap with bottom navigation
+        Spacer(modifier = Modifier.height(100.dp))
     }
 }
 

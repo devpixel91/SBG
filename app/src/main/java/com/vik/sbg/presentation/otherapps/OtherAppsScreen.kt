@@ -66,7 +66,7 @@ fun OtherAppsScreen(
         // Apps List
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 100.dp), // Added bottom padding for bottom nav
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(getOtherApps()) { app ->

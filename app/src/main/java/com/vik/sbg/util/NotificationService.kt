@@ -102,11 +102,17 @@ class NotificationService(private val context: Context) {
             .setBigContentTitle("आज का श्लोक - ${dailyShlok.chapterTitle}")
             .setSummaryText("अध्याय ${dailyShlok.chapterNumber}, श्लोक ${dailyShlok.shlokNumber}")
         
+        // Create big picture style with Krishna and Arjuna image
+        val bigPictureStyle = NotificationCompat.BigPictureStyle()
+            .bigPicture(android.graphics.BitmapFactory.decodeResource(context.resources, R.drawable.krishna_arjuna))
+            .setBigContentTitle("आज का श्लोक - ${dailyShlok.chapterTitle}")
+            .setSummaryText("अध्याय ${dailyShlok.chapterNumber}, श्लोक ${dailyShlok.shlokNumber}")
+        
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle("आज का श्लोक")
-            .setContentText("${dailyShlok.chapterTitle} - श्लोक ${dailyShlok.shlokNumber}")
-            .setStyle(bigTextStyle)
+            .setContentText("${dailyShlok.shlokText}")
+            .setStyle(bigPictureStyle)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)

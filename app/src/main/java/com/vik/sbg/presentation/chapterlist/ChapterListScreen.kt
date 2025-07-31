@@ -60,7 +60,7 @@ fun ChapterListScreen(
             // Chapters List
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = 16.dp) // Reduced padding since no bottom nav here
+                contentPadding = PaddingValues(bottom = 100.dp) // Increased padding to account for bottom navigation
             ) {
                 itemsIndexed(chapters.filter { 
                     searchQuery.isEmpty() || 

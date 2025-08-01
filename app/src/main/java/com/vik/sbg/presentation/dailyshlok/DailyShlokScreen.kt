@@ -10,6 +10,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,6 +28,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
 import com.vik.sbg.ui.theme.PrimaryOrange
 import com.vik.sbg.R
+import com.vik.sbg.util.NotificationService
+import com.vik.sbg.ui.components.SacredBackground
+import com.vik.sbg.ui.components.EnhancedLoadingScreen
+import com.vik.sbg.ui.components.ErrorState
+import com.vik.sbg.ui.components.HeaderCard
+import com.vik.sbg.ui.components.InteractiveCard
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -37,78 +45,33 @@ fun DailyShlokScreen(
     val dailyShlokState by viewModel.dailyShlokState.collectAsState()
     val context = LocalContext.current
     
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
+    Box(
+        modifier = Modifier.fillMaxSize()
     ) {
-        // Header
-        Card(
+        // Beautiful background
+        SacredBackground()
+        
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = PrimaryOrange
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
         ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "आज का श्लोक",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = getTodayDate(),
-                    fontSize = 16.sp,
-                    color = Color.White.copy(alpha = 0.9f)
-                )
-                Text(
-                    text = "भगवद्गीता से प्रेरित दैनिक ज्ञान",
-                    fontSize = 14.sp,
-                    color = Color.White.copy(alpha = 0.8f),
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
+        // Header
+        HeaderCard(
+            title = "आज का श्लोक",
+            subtitle = "${getTodayDate()}\nभगवद्गीता से प्रेरित दैनिक ज्ञान"
+        )
+        
+
         
         // Daily Shlok Content
         if (dailyShlokState.isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = PrimaryOrange)
-            }
+            EnhancedLoadingScreen(message = "आज का श्लोक लोड हो रहा है...")
         } else if (dailyShlokState.error != null) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "त्रुटि",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = Color.Red
-                    )
-                    Text(
-                        text = dailyShlokState.error ?: "अज्ञात त्रुटि",
-                        fontSize = 14.sp,
-                        color = Color.Gray,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-            }
+            ErrorState(
+                message = dailyShlokState.error ?: "अज्ञात त्रुटि",
+                onRetry = { viewModel.refreshDailyShlok() }
+            )
         } else {
             dailyShlokState.dailyShlok?.let { dailyShlok ->
                 // Krishna and Arjuna Image
@@ -128,7 +91,7 @@ fun DailyShlokScreen(
                             painter = painterResource(id = R.drawable.krishna_arjuna),
                             contentDescription = "Krishna and Arjuna",
                             modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
+                            contentScale = ContentScale.Fit
                         )
                         // Overlay for better text readability
                         Box(
@@ -233,51 +196,84 @@ fun DailyShlokScreen(
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
                     // Favorite Button
-                    Button(
-                        onClick = {
-                            if (dailyShlokState.isFavorite) {
-                                viewModel.removeFromFavorites(dailyShlok.chapterNumber, dailyShlok.shlokNumber)
-                            } else {
-                                viewModel.addToFavorites(dailyShlok)
-                            }
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (dailyShlokState.isFavorite) Color.Red else PrimaryOrange
+                    Card(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp)
+                            .clickable {
+                                if (dailyShlokState.isFavorite) {
+                                    viewModel.removeFromFavorites(dailyShlok.chapterNumber, dailyShlok.shlokNumber)
+                                } else {
+                                    viewModel.addToFavorites(dailyShlok)
+                                }
+                            },
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (dailyShlokState.isFavorite) 
+                                Color(0xFFE91E63) // Pink when favorited
+                            else 
+                                Color(0xFFFF6B35) // Orange when not favorited
                         ),
-                        shape = RoundedCornerShape(25.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                        shape = RoundedCornerShape(20.dp)
                     ) {
-                        Icon(
-                            imageVector = if (dailyShlokState.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = "Favorite",
-                            tint = Color.White
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = if (dailyShlokState.isFavorite) "पसंदीदा से हटाएं" else "पसंदीदा में जोड़ें",
-                            color = Color.White
-                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = if (dailyShlokState.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = "Favorite",
+                                tint = Color.White,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = if (dailyShlokState.isFavorite) "❤️ पसंदीदा" else "🤍 पसंदीदा में जोड़ें",
+                                color = Color.White,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
                     }
                     
                     // Share Button
-                    Button(
-                        onClick = {
-                            shareDailyShlok(context, dailyShlok)
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.Green
+                    Card(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 8.dp)
+                            .clickable {
+                                shareDailyShlok(context, dailyShlok)
+                            },
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color(0xFF4CAF50) // Beautiful green
                         ),
-                        shape = RoundedCornerShape(25.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                        shape = RoundedCornerShape(20.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Share,
-                            contentDescription = "Share",
-                            tint = Color.White
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "शेयर करें",
-                            color = Color.White
-                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = "Share",
+                                tint = Color.White,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "📤 शेयर करें",
+                                color = Color.White,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
                     }
                 }
                 
@@ -288,24 +284,40 @@ fun DailyShlokScreen(
                         .padding(16.dp)
                         .clickable { onShlokClick(dailyShlok.chapterNumber, dailyShlok.shlokNumber) },
                     colors = CardDefaults.cardColors(
-                        containerColor = PrimaryOrange.copy(alpha = 0.1f)
+                        containerColor = Color(0xFF2196F3) // Beautiful blue
                     ),
-                    shape = RoundedCornerShape(12.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                    shape = RoundedCornerShape(20.dp)
                 ) {
-                    Text(
-                        text = "पूरा श्लोक देखें",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = PrimaryOrange,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(16.dp)
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "View Full Shlok",
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "📖 पूरा श्लोक देखें",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.White,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
         }
         
         // Add bottom padding to prevent overlap with bottom navigation
         Spacer(modifier = Modifier.height(100.dp))
+    }
     }
 }
 

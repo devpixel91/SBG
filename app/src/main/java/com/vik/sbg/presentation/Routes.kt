@@ -17,8 +17,10 @@ import com.vik.sbg.presentation.dailyshlok.DailyShlokScreen
 import com.vik.sbg.presentation.dailyshlok.DailyShlokViewModel
 import com.vik.sbg.presentation.otherapps.OtherAppsScreen
 import com.vik.sbg.presentation.otherapps.OtherAppsViewModel
+import com.vik.sbg.presentation.splash.SplashScreen
 
 object Routes {
+    const val SPLASH = "splash"
     const val CHAPTER_LIST = "chapter_list"
     const val SHLOK_LIST = "shlok_list"
     const val SHLOK_DETAIL = "shlok_detail"
@@ -31,9 +33,19 @@ object Routes {
 fun AppNavGraph(navController: NavHostController, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
     NavHost(
         navController = navController, 
-        startDestination = Routes.CHAPTER_LIST,
+        startDestination = Routes.SPLASH,
         modifier = modifier
     ) {
+        
+        composable(Routes.SPLASH) {
+            SplashScreen(
+                onSplashComplete = {
+                    navController.navigate(Routes.CHAPTER_LIST) {
+                        popUpTo(Routes.SPLASH) { inclusive = true }
+                    }
+                }
+            )
+        }
 
         composable(Routes.CHAPTER_LIST) {
             val vm: ChapterListViewModel = hiltViewModel()

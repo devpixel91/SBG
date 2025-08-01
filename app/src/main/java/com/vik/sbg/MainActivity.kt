@@ -37,51 +37,55 @@ class MainActivity : ComponentActivity() {
         
         setContent {
             val navHostController = rememberNavController()
-            var currentRoute by remember { mutableStateOf(Routes.CHAPTER_LIST) }
+            var currentRoute by remember { mutableStateOf(Routes.SPLASH) }
             
             // Track current route from navigation
             LaunchedEffect(navHostController) {
                 navHostController.addOnDestinationChangedListener { _, destination, _ ->
-                    currentRoute = destination.route ?: Routes.CHAPTER_LIST
+                    currentRoute = destination.route ?: Routes.SPLASH
                 }
             }
-            
-
             
             ShreemadBhagwatGeetaTheme {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     bottomBar = {
-                        EnhancedBottomNavigation(
-                            currentRoute = currentRoute,
-                            onItemClick = { route ->
-                                currentRoute = route
-                                when (route) {
-                                    Routes.CHAPTER_LIST -> {
-                                        // Navigate to chapter list and clear entire back stack
-                                        navHostController.navigate(Routes.CHAPTER_LIST) {
-                                            popUpTo(0) { inclusive = true }
-                                            launchSingleTop = true
-                                        }
-                                    }
-                                    Routes.FAVORITES -> {
-                                        navHostController.navigate(Routes.FAVORITES) {
-                                            launchSingleTop = true
-                                        }
-                                    }
-                                    Routes.DAILY_SHLOK -> {
-                                        navHostController.navigate(Routes.DAILY_SHLOK) {
-                                            launchSingleTop = true
-                                        }
-                                    }
-                                    Routes.OTHER_APPS -> {
-                                        navHostController.navigate(Routes.OTHER_APPS) {
-                                            launchSingleTop = true
+                        // Only show bottom navigation when not on splash screen
+                        if (currentRoute != Routes.SPLASH) {
+                            EnhancedBottomNavigation(
+                                currentRoute = currentRoute,
+                                onItemClick = { route ->
+                                    // Only navigate if not already on the selected route
+                                    if (currentRoute != route) {
+                                        currentRoute = route
+                                        when (route) {
+                                            Routes.CHAPTER_LIST -> {
+                                                // Navigate to chapter list and clear entire back stack
+                                                navHostController.navigate(Routes.CHAPTER_LIST) {
+                                                    popUpTo(0) { inclusive = true }
+                                                    launchSingleTop = true
+                                                }
+                                            }
+                                            Routes.FAVORITES -> {
+                                                navHostController.navigate(Routes.FAVORITES) {
+                                                    launchSingleTop = true
+                                                }
+                                            }
+                                            Routes.DAILY_SHLOK -> {
+                                                navHostController.navigate(Routes.DAILY_SHLOK) {
+                                                    launchSingleTop = true
+                                                }
+                                            }
+                                            Routes.OTHER_APPS -> {
+                                                navHostController.navigate(Routes.OTHER_APPS) {
+                                                    launchSingleTop = true
+                                                }
+                                            }
                                         }
                                     }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
                 ) { innerPadding ->
                     AppNavGraph(
@@ -90,14 +94,16 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 
-                // Show app open ad when app starts
-                LaunchedEffect(Unit) {
-                    // Delay to ensure app is fully loaded
-                    kotlinx.coroutines.delay(1000)
-                    AdManager.showAppOpenAd(this@MainActivity)
-                    
-                    // Schedule daily notifications
-                    NotificationService.scheduleDailyNotification(this@MainActivity)
+                // Show app open ad when app starts (after splash)
+                LaunchedEffect(currentRoute) {
+                    if (currentRoute != Routes.SPLASH) {
+                        // Delay to ensure app is fully loaded
+                        kotlinx.coroutines.delay(1000)
+                        AdManager.showAppOpenAd(this@MainActivity)
+                        
+                        // Schedule daily notifications
+                        NotificationService.scheduleDailyNotification(this@MainActivity)
+                    }
                 }
             }
         }

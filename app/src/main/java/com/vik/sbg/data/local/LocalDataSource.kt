@@ -2,6 +2,7 @@ package com.vik.sbg.data.local
 
 import android.content.Context
 import com.google.gson.reflect.TypeToken
+import com.vik.sbg.data.PracticalExamplesDatabase
 import com.vik.sbg.data.model.ChaptersListWrapper
 import com.vik.sbg.data.model.ShlokListWrapper
 import com.vik.sbg.domain.model.Chapter
@@ -26,7 +27,17 @@ class LocalDataSource(private val context: Context) {
     suspend fun getShloksByChapter(chapter: Int): Flow<List<Shlok>> = flow {
         val type = object : TypeToken<ShlokListWrapper>() {}.type
         val wrapper: ShlokListWrapper = loadJsonFromAssets(context, "chapter_$chapter.json", type)
-        emit(wrapper.shlokas)
+        
+        // Enhance shloks with practical meaning
+        val enhancedShloks = wrapper.shlokas.map { shlok ->
+            shlok.copy(
+                practicalMeaning = PracticalExamplesDatabase.getPracticalMeaningForShlok(chapter, shlok.number),
+                examples = PracticalExamplesDatabase.getExamplesForShlok(chapter, shlok.number),
+                lifeLessons = PracticalExamplesDatabase.getLifeLessonsForShlok(chapter, shlok.number)
+            )
+        }
+        
+        emit(enhancedShloks)
     }
 
     suspend fun getShlokDetail(chapter: Int, number: Int): Shlok? {

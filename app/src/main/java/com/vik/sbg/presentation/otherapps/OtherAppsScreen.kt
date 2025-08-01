@@ -27,6 +27,7 @@ fun OtherAppsScreen(
     viewModel: OtherAppsViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    var showComingSoonDialog by remember { mutableStateOf(false) }
     
     Column(
         modifier = Modifier
@@ -72,30 +73,51 @@ fun OtherAppsScreen(
             items(getOtherApps()) { app ->
                 AppCard(
                     app = app,
-                    onAppClick = { appUrl ->
-                        // Open app in Play Store
-                        try {
-                            val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(appUrl))
-                            context.startActivity(intent)
-                        } catch (e: Exception) {
-                            // Handle error
-                        }
+                    onAppClick = {
+                        showComingSoonDialog = true
                     }
                 )
             }
         }
+    }
+    
+    // Coming Soon Dialog
+    if (showComingSoonDialog) {
+        AlertDialog(
+            onDismissRequest = { showComingSoonDialog = false },
+            title = {
+                Text(
+                    text = "जल्द आ रहा है",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp
+                )
+            },
+            text = {
+                Text(
+                    text = "यह ऍप जल्द ही Google Play Store पर उपलब्ध होगा। कृपया बाद में फिर से जांचें।",
+                    fontSize = 16.sp
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showComingSoonDialog = false }
+                ) {
+                    Text("ठीक है")
+                }
+            }
+        )
     }
 }
 
 @Composable
 private fun AppCard(
     app: OtherApp,
-    onAppClick: (String) -> Unit
+    onAppClick: () -> Unit
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onAppClick(app.playStoreUrl) },
+            .clickable { onAppClick() },
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         shape = RoundedCornerShape(16.dp)
     ) {
@@ -140,38 +162,22 @@ private fun AppCard(
                     color = Color.Gray,
                     maxLines = 2
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = "Rating",
-                        tint = Color(0xFFFFD700),
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = app.rating,
-                        fontSize = 12.sp,
-                        color = Color.Gray
-                    )
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Text(
-                        text = "${app.downloads}+ डाउनलोड",
-                        fontSize = 12.sp,
-                        color = Color.Gray
-                    )
-                }
             }
             
-            // Download Icon
-            Icon(
-                imageVector = Icons.Default.Download,
-                contentDescription = "Download",
-                tint = PrimaryOrange,
-                modifier = Modifier.size(24.dp)
-            )
+            // Coming Soon Badge
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = Color(0xFFFF9800),
+                modifier = Modifier.padding(start = 8.dp)
+            ) {
+                Text(
+                    text = "जल्द आ रहा है",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            }
         }
     }
 }

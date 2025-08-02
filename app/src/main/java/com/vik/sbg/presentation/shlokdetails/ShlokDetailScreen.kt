@@ -20,6 +20,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vik.sbg.ui.theme.PrimaryOrange
 import com.vik.sbg.ui.components.PracticalMeaningCard
+import com.vik.sbg.ui.components.AudioPlayerCard
+import com.vik.sbg.ui.components.TTSAudioPlayerCard
+import com.vik.sbg.util.AudioManager
+import javax.inject.Inject
 
 @Composable
 fun ShlokDetailScreen(
@@ -129,6 +133,31 @@ fun ShlokDetailScreen(
                         )
                     }
                 }
+            }
+
+            // TTS Audio Player Section (Primary)
+            item {
+                // Combine practical meaning with life lessons and examples for comprehensive audio
+                val comprehensivePracticalText = buildString {
+                    append(shlokData.practicalMeaning)
+                    if (shlokData.examples.isNotEmpty()) {
+                        append(" उदाहरण: ")
+                        append(shlokData.examples)
+                    }
+                    if (shlokData.lifeLessons.isNotEmpty()) {
+                        append(" जीवन के सबक: ")
+                        append(shlokData.lifeLessons)
+                    }
+                }
+                
+                TTSAudioPlayerCard(
+                    ttsAudioManager = viewModel.ttsAudioManager,
+                    chapter = chapter,
+                    shlokNumber = shlokData.number,
+                    shlokText = shlokData.text,
+                    hindiText = shlokData.meaning,
+                    practicalText = comprehensivePracticalText
+                )
             }
 
             // Practical Meaning Section

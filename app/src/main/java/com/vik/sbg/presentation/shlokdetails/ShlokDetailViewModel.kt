@@ -12,13 +12,17 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.vik.sbg.util.AudioManager
+import com.vik.sbg.util.TTSAudioManager
 
 @HiltViewModel
 class ShlokDetailViewModel @Inject constructor(
     private val getShlokDetailUseCase: GetShlokDetailUseCase,
     private val addToFavoritesUseCase: AddToFavoritesUseCase,
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
-    private val isFavoriteUseCase: IsFavoriteUseCase
+    private val isFavoriteUseCase: IsFavoriteUseCase,
+    val audioManager: AudioManager,
+    val ttsAudioManager: TTSAudioManager
 ) : ViewModel() {
 
     private val _shlok = MutableStateFlow<Shlok?>(null)

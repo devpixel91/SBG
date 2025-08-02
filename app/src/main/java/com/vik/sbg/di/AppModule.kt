@@ -29,6 +29,9 @@ import com.vik.sbg.data.local.FavoriteShlokDao
 import com.vik.sbg.data.local.DailyShlokDao
 import com.vik.sbg.util.DailyShlokService
 import com.vik.sbg.util.NotificationService
+import com.vik.sbg.util.AudioFileManager
+import com.vik.sbg.util.TTSAudioManager
+import androidx.media3.exoplayer.ExoPlayer
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -131,5 +134,23 @@ object AppModule {
     @Singleton
     fun provideNotificationService(@ApplicationContext context: Context): NotificationService {
         return NotificationService(context)
+    }
+    
+    @Provides
+    @Singleton
+    fun provideAudioFileManager(@ApplicationContext context: Context): AudioFileManager {
+        return AudioFileManager(context)
+    }
+    
+    @Provides
+    @Singleton
+    fun provideTTSAudioManager(@ApplicationContext context: Context): TTSAudioManager {
+        return TTSAudioManager(context)
+    }
+    
+    @Provides
+    @Singleton
+    fun provideExoPlayer(@ApplicationContext context: Context): ExoPlayer {
+        return ExoPlayer.Builder(context).build()
     }
 }

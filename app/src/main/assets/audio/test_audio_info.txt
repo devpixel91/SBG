@@ -1,0 +1,24 @@
+AUDIO FILES TESTING INFORMATION
+
+This file is a placeholder to demonstrate the audio file structure.
+
+To add real audio files:
+
+1. Replace this file with actual MP3 files
+2. Use the naming convention: chapter{number}_shlok{number}.mp3
+3. Example files:
+   - chapter1_shlok1.mp3
+   - chapter2_shlok47.mp3
+   - chapter18_shlok78.mp3
+
+4. Update the AudioFileManager to recognize the new files
+5. Test the audio playback in the app
+
+Current Status: No audio files available
+Expected Behavior: App shows "Coming Soon" message for all shloks
+
+When audio files are added:
+- The app will automatically detect them
+- Audio controls will become active
+- Users can play/pause/seek through audio
+- Background playback with notification controls will work 

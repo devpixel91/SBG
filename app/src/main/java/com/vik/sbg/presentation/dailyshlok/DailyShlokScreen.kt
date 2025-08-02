@@ -16,10 +16,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -27,6 +30,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
 import com.vik.sbg.ui.theme.PrimaryOrange
+import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
 import com.vik.sbg.R
 import com.vik.sbg.util.NotificationService
 import com.vik.sbg.ui.components.SacredBackground
@@ -74,30 +78,60 @@ fun DailyShlokScreen(
             )
         } else {
             dailyShlokState.dailyShlok?.let { dailyShlok ->
-                // Krishna and Arjuna Image
+                // Krishna and Arjuna Image - Complete Image with Rounded Corners
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-                    shape = RoundedCornerShape(16.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                    shape = RoundedCornerShape(24.dp)
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(200.dp)
+                            .aspectRatio(16f / 9f)
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(Color(0xFFF5F5DC)) // Light beige background
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.krishna_arjuna),
                             contentDescription = "Krishna and Arjuna",
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Fit
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(16.dp), // Add padding to show complete image
+                            contentScale = ContentScale.Fit // Show complete image without cropping
                         )
-                        // Overlay for better text readability
+                        
+                        // Subtle gradient overlay for depth
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(Color.Black.copy(alpha = 0.3f))
+                                .background(
+                                    brush = Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color.Black.copy(alpha = 0.05f)
+                                        ),
+                                        startY = 0f,
+                                        endY = Float.POSITIVE_INFINITY
+                                    )
+                                )
+                        )
+                        
+                        // Elegant corner accent
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .size(50.dp)
+                                .background(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(
+                                            PrimaryOrange.copy(alpha = 0.2f),
+                                            Color.Transparent
+                                        )
+                                    ),
+                                    shape = androidx.compose.foundation.shape.CircleShape
+                                )
                         )
                     }
                 }
@@ -346,4 +380,352 @@ private fun shareDailyShlok(context: android.content.Context, dailyShlok: com.vi
     }
     
     context.startActivity(android.content.Intent.createChooser(intent, "श्लोक शेयर करें"))
+}
+
+// Preview Functions for Different Layout Variations
+
+@Preview(showBackground = true, name = "Daily Shlok - Current Layout")
+@Composable
+fun DailyShlokScreenPreview() {
+    ShreemadBhagwatGeetaTheme {
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            SacredBackground()
+            
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                HeaderCard(
+                    title = "आज का श्लोक",
+                    subtitle = "भगवद्गीता से प्रेरित दैनिक ज्ञान"
+                )
+                
+                // Current Layout - Aspect Ratio
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(16f / 9f)
+                            .clip(RoundedCornerShape(24.dp))
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.krishna_arjuna),
+                            contentDescription = "Krishna and Arjuna",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                        
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    brush = Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color.Black.copy(alpha = 0.1f)
+                                        ),
+                                        startY = 0f,
+                                        endY = Float.POSITIVE_INFINITY
+                                    )
+                                )
+                        )
+                    }
+                }
+                
+                // Sample content
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(20.dp)
+                    ) {
+                        Text(
+                            text = "संस्कृत श्लोक",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.Gray
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "धृतराष्ट्र उवाच | धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः | मामकाः पाण्डवाश्चैव किमकुर्वत सञ्जय ||",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            lineHeight = 24.sp,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Daily Shlok - Square Image")
+@Composable
+fun DailyShlokSquareImagePreview() {
+    ShreemadBhagwatGeetaTheme {
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            SacredBackground()
+            
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                HeaderCard(
+                    title = "आज का श्लोक",
+                    subtitle = "भगवद्गीता से प्रेरित दैनिक ज्ञान"
+                )
+                
+                // Square Image Layout
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f) // Square aspect ratio
+                            .clip(RoundedCornerShape(24.dp))
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.krishna_arjuna),
+                            contentDescription = "Krishna and Arjuna",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                        
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    brush = Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color.Black.copy(alpha = 0.1f)
+                                        )
+                                    )
+                                )
+                        )
+                    }
+                }
+                
+                // Sample content
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(20.dp)
+                    ) {
+                        Text(
+                            text = "संस्कृत श्लोक",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.Gray
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "धृतराष्ट्र उवाच | धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः | मामकाः पाण्डवाश्चैव किमकुर्वत सञ्जय ||",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            lineHeight = 24.sp,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Daily Shlok - Wide Image")
+@Composable
+fun DailyShlokWideImagePreview() {
+    ShreemadBhagwatGeetaTheme {
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            SacredBackground()
+            
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                HeaderCard(
+                    title = "आज का श्लोक",
+                    subtitle = "भगवद्गीता से प्रेरित दैनिक ज्ञान"
+                )
+                
+                // Wide Image Layout
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(21f / 9f) // Wide aspect ratio
+                            .clip(RoundedCornerShape(24.dp))
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.krishna_arjuna),
+                            contentDescription = "Krishna and Arjuna",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                        
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    brush = Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color.Black.copy(alpha = 0.1f)
+                                        )
+                                    )
+                                )
+                        )
+                    }
+                }
+                
+                // Sample content
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(20.dp)
+                    ) {
+                        Text(
+                            text = "संस्कृत श्लोक",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.Gray
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "धृतराष्ट्र उवाच | धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः | मामकाः पाण्डवाश्चैव किमकुर्वत सञ्जय ||",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            lineHeight = 24.sp,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Daily Shlok - Tall Image")
+@Composable
+fun DailyShlokTallImagePreview() {
+    ShreemadBhagwatGeetaTheme {
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            SacredBackground()
+            
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                HeaderCard(
+                    title = "आज का श्लोक",
+                    subtitle = "भगवद्गीता से प्रेरित दैनिक ज्ञान"
+                )
+                
+                // Tall Image Layout
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(9f / 16f) // Tall aspect ratio
+                            .clip(RoundedCornerShape(24.dp))
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.krishna_arjuna),
+                            contentDescription = "Krishna and Arjuna",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.FillWidth
+                        )
+                        
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    brush = Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color.Black.copy(alpha = 0.1f)
+                                        )
+                                    )
+                                )
+                        )
+                    }
+                }
+                
+                // Sample content
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(20.dp)
+                    ) {
+                        Text(
+                            text = "संस्कृत श्लोक",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.Gray
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "धृतराष्ट्र उवाच | धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः | मामकाः पाण्डवाश्चैव किमकुर्वत सञ्जय ||",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            lineHeight = 24.sp,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            }
+        }
+    }
 } 

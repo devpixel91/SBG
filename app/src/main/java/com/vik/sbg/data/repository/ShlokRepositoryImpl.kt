@@ -8,7 +8,8 @@ import com.vik.sbg.domain.repository.ShlokRepository
 import kotlinx.coroutines.flow.Flow
 
 class ShlokRepositoryImpl(
-    private val dataSource: LocalDataSource
+    private val dataSource: LocalDataSource,
+    firebaseDataSource: FirebaseDataSource
 ) : ShlokRepository {
     override suspend fun getShloksByChapter(chapter: Int): Flow<List<Shlok>> {
         return dataSource.getShloksByChapter(chapter)

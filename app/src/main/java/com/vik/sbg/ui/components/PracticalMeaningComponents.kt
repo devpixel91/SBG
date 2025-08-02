@@ -27,6 +27,11 @@ fun PracticalMeaningCard(
     examples: List<ShlokExample>,
     lifeLessons: List<String>
 ) {
+    // Only show the card if there's meaningful content
+    if (practicalMeaning.isBlank() && examples.isEmpty() && lifeLessons.isEmpty()) {
+        return
+    }
+    
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -38,21 +43,23 @@ fun PracticalMeaningCard(
             modifier = Modifier.padding(20.dp)
         ) {
             // Practical Meaning Section
-            Text(
-                text = "व्यावहारिक अर्थ",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = PrimaryOrange
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = practicalMeaning,
-                fontSize = 14.sp,
-                color = Color.DarkGray,
-                lineHeight = 20.sp
-            )
-            
-            Spacer(modifier = Modifier.height(20.dp))
+            if (practicalMeaning.isNotBlank()) {
+                Text(
+                    text = "व्यावहारिक अर्थ",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PrimaryOrange
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = practicalMeaning,
+                    fontSize = 14.sp,
+                    color = Color.DarkGray,
+                    lineHeight = 20.sp
+                )
+                
+                Spacer(modifier = Modifier.height(20.dp))
+            }
             
             // Life Lessons Section
             if (lifeLessons.isNotEmpty()) {
@@ -64,25 +71,27 @@ fun PracticalMeaningCard(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 lifeLessons.forEach { lesson ->
-                    Row(
-                        modifier = Modifier.padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Lightbulb,
-                            contentDescription = "Lesson",
-                            tint = PrimaryOrange,
-                            modifier = Modifier
-                                .size(16.dp)
-                                .padding(top = 2.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = lesson,
-                            fontSize = 14.sp,
-                            color = Color.DarkGray,
-                            modifier = Modifier.weight(1f)
-                        )
+                    if (lesson.isNotBlank()) {
+                        Row(
+                            modifier = Modifier.padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Lightbulb,
+                                contentDescription = "Lesson",
+                                tint = PrimaryOrange,
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .padding(top = 2.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = lesson,
+                                fontSize = 14.sp,
+                                color = Color.DarkGray,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
                 
@@ -103,7 +112,9 @@ fun PracticalMeaningCard(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     examples.forEach { example ->
-                        ExampleCard(example = example)
+                        if (example.title.isNotBlank() || example.description.isNotBlank()) {
+                            ExampleCard(example = example)
+                        }
                     }
                 }
             }
@@ -134,7 +145,7 @@ private fun ExampleCard(example: ShlokExample) {
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = example.title,
+                    text = example.title.ifEmpty { "उदाहरण" },
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.DarkGray
@@ -144,7 +155,7 @@ private fun ExampleCard(example: ShlokExample) {
             Spacer(modifier = Modifier.height(8.dp))
             
             Text(
-                text = example.description,
+                text = example.description.ifEmpty { "व्यावहारिक उदाहरण" },
                 fontSize = 13.sp,
                 color = Color.Gray,
                 lineHeight = 18.sp

@@ -25,7 +25,7 @@ object PracticalExamplesDatabase {
     }
     
     fun getExamplesForShlok(chapter: Int, shlokNumber: Int): List<ShlokExample> {
-        return when {
+        val examples = when {
             chapter == 1 && shlokNumber == 1 -> listOf(
                 ShlokExample(
                     title = "कार्यस्थल में निर्णय लेते समय",
@@ -116,6 +116,15 @@ object PracticalExamplesDatabase {
                     description = "हर दिन अपने कर्तव्यों का पालन करें और धर्म के मार्ग पर चलें।",
                     category = ExampleCategory.DAILY_CHALLENGES
                 )
+            )
+        }
+        
+        // Ensure all examples have valid data
+        return examples.map { example ->
+            ShlokExample(
+                title = example.title.ifEmpty { "उदाहरण" },
+                description = example.description.ifEmpty { "व्यावहारिक उदाहरण" },
+                category = example.category
             )
         }
     }

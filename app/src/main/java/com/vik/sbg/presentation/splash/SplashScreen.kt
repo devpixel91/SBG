@@ -5,23 +5,28 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vik.sbg.R
 import com.vik.sbg.ui.theme.PrimaryOrange
+import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
 import kotlinx.coroutines.delay
 
 @Composable
@@ -148,12 +153,15 @@ fun SplashScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Main Image
+            // Main Image - Complete Image with Rounded Corners (No Animation)
             Box(
                 modifier = Modifier
-                    .size(200.dp)
-                    .scale(imageScale)
-                    .alpha(imageAlpha),
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .aspectRatio(16f / 9f) // Maintain proper aspect ratio
+                    .alpha(imageAlpha)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color(0xFFF5F5DC)), // Light beige background
                 contentAlignment = Alignment.Center
             ) {
                 Image(
@@ -161,8 +169,22 @@ fun SplashScreen(
                     contentDescription = "Krishna and Arjuna",
                     modifier = Modifier
                         .fillMaxSize()
-                        .scale(pulse),
-                    contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                        .padding(20.dp), // Add padding to show complete image
+                    contentScale = ContentScale.Fit // Show complete image without cropping
+                )
+                
+                // Subtle overlay for better text readability
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    Color.Black.copy(alpha = 0.05f)
+                                )
+                            )
+                        )
                 )
             }
             
@@ -241,6 +263,175 @@ fun SplashScreen(
                         shape = androidx.compose.foundation.shape.CircleShape
                     )
             )
+        }
+    }
+}
+
+// Preview Functions for Different Layout Variations
+
+@Preview(showBackground = true, name = "Splash - Current Layout")
+@Composable
+fun SplashScreenPreview() {
+    ShreemadBhagwatGeetaTheme {
+        SplashScreen(onSplashComplete = {})
+    }
+}
+
+@Preview(showBackground = true, name = "Splash - Square Image")
+@Composable
+fun SplashScreenSquareImagePreview() {
+    ShreemadBhagwatGeetaTheme {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0xFF1A1A1A),
+                            Color(0xFF2D1B1B),
+                            Color(0xFF1A1A1A)
+                        )
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                // Square Image Layout
+                Box(
+                    modifier = Modifier
+                        .size(250.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Color.Black.copy(alpha = 0.1f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.krishna_arjuna),
+                        contentDescription = "Krishna and Arjuna",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+                
+                Spacer(modifier = Modifier.height(40.dp))
+                
+                Text(
+                    text = "श्रीमद् भगवद् गीता",
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Splash - Wide Image")
+@Composable
+fun SplashScreenWideImagePreview() {
+    ShreemadBhagwatGeetaTheme {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0xFF1A1A1A),
+                            Color(0xFF2D1B1B),
+                            Color(0xFF1A1A1A)
+                        )
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                // Wide Image Layout
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .padding(horizontal = 20.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Color.Black.copy(alpha = 0.1f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.krishna_arjuna),
+                        contentDescription = "Krishna and Arjuna",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+                
+                Spacer(modifier = Modifier.height(40.dp))
+                
+                Text(
+                    text = "श्रीमद् भगवद् गीता",
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Splash - Tall Image")
+@Composable
+fun SplashScreenTallImagePreview() {
+    ShreemadBhagwatGeetaTheme {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0xFF1A1A1A),
+                            Color(0xFF2D1B1B),
+                            Color(0xFF1A1A1A)
+                        )
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                // Tall Image Layout
+                Box(
+                    modifier = Modifier
+                        .width(200.dp)
+                        .height(300.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Color.Black.copy(alpha = 0.1f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.krishna_arjuna),
+                        contentDescription = "Krishna and Arjuna",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+                
+                Spacer(modifier = Modifier.height(40.dp))
+                
+                Text(
+                    text = "श्रीमद् भगवद् गीता",
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 } 

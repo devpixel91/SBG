@@ -98,6 +98,8 @@ class AudioService : MediaSessionService() {
     }
     
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
+        
         intent?.let {
             val audioUrl = it.getStringExtra("audio_url")
             val title = it.getStringExtra("title")

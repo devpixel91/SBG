@@ -8,7 +8,8 @@ import com.vik.sbg.domain.repository.ChapterRepository
 import kotlinx.coroutines.flow.Flow
 
 class ChapterRepositoryImpl(
-    private val dataSource: LocalDataSource
+    private val dataSource: LocalDataSource,
+    firebaseDataSource: FirebaseDataSource
 ) : ChapterRepository {
     override suspend fun getAllChapters(): Flow<List<Chapter>> {
         return dataSource.getChapters()

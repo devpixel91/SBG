@@ -218,9 +218,6 @@ class TTSAudioManager @Inject constructor(
             return
         }
         
-        // Update the current audio type state immediately
-        _currentAudioType.value = audioType
-        
         val text = when (audioType) {
             AudioType.SANSKRIT -> currentShlokText
             AudioType.HINDI -> currentHindiText
@@ -228,16 +225,13 @@ class TTSAudioManager @Inject constructor(
         }
         
         if (text.isNotEmpty()) {
+            // Update the current audio type state immediately
+            _currentAudioType.value = audioType
             playAudio(currentChapter, currentShlokNumber, text, currentHindiText, currentPracticalText, audioType)
         } else {
             Log.w(TAG, "No text available for audio type: $audioType")
             // Don't update the audio type if no text is available
-            // Revert to the previous audio type
-            when (audioType) {
-                AudioType.SANSKRIT -> _currentAudioType.value = AudioType.SANSKRIT
-                AudioType.HINDI -> _currentAudioType.value = AudioType.SANSKRIT
-                AudioType.PRACTICAL -> _currentAudioType.value = AudioType.SANSKRIT
-            }
+            // Keep the current audio type unchanged
         }
     }
     
@@ -257,7 +251,8 @@ class TTSAudioManager @Inject constructor(
         try {
             currentChapter = chapter
             currentShlokNumber = shlokNumber
-            currentShlokText = text
+            // Don't overwrite the original Sanskrit text - keep it preserved
+            // currentShlokText = text  // REMOVED THIS LINE
             currentHindiText = hindiText
             currentPracticalText = practicalText
             _currentAudioType.value = audioType
@@ -298,6 +293,9 @@ class TTSAudioManager @Inject constructor(
         textToSpeech?.let { tts ->
             val locale = when (audioType) {
                 AudioType.SANSKRIT -> {
+                    // Reset to default settings for Sanskrit
+                    tts.setSpeechRate(0.7f)
+                    tts.setPitch(1.0f)
                     // Try Sanskrit first, fallback to Hindi
                     var result = tts.setLanguage(Locale("sa", "IN"))
                     if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
@@ -308,16 +306,22 @@ class TTSAudioManager @Inject constructor(
                     }
                 }
                 AudioType.HINDI -> {
+                    // Reset to default settings for Hindi
+                    tts.setSpeechRate(0.7f)
+                    tts.setPitch(1.0f)
                     tts.setLanguage(Locale("hi", "IN"))
                     "hi-IN"
                 }
                 AudioType.PRACTICAL -> {
-                    // For practical meaning, use Hindi or English
+                    // For practical meaning, use Hindi with conversational settings
                     var result = tts.setLanguage(Locale("hi", "IN"))
                     if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
                         tts.setLanguage(Locale.US)
                         "en-US"
                     } else {
+                        // Set conversational speech rate and pitch for practical meaning
+                        tts.setSpeechRate(0.8f) // Slightly faster for conversation
+                        tts.setPitch(1.1f) // Slightly higher pitch for more engaging speech
                         "hi-IN"
                     }
                 }
@@ -347,11 +351,23 @@ class TTSAudioManager @Inject constructor(
                     .trim()
             }
             AudioType.PRACTICAL -> {
-                // Clean practical meaning text
+                // Clean practical meaning text to make it sound more natural and conversational
                 text.replace(Regex("[।॥]"), ".") // Replace punctuation
                     .replace(Regex("\\d+\\s*।"), "") // Remove numbers with punctuation
                     .replace(Regex("\\d+$"), "") // Remove numbers at the end
                     .replace(Regex("\\s+"), " ") // Replace multiple spaces with single space
+                    // Remove common headings and labels that make it sound robotic
+                    .replace(Regex("(?i)उदाहरण\\s*:?\\s*"), "") // Remove "उदाहरण:" or "उदाहरण"
+                    .replace(Regex("(?i)जीवन के सबक\\s*:?\\s*"), "") // Remove "जीवन के सबक:" or "जीवन के सबक"
+                    .replace(Regex("(?i)व्यावहारिक अर्थ\\s*:?\\s*"), "") // Remove "व्यावहारिक अर्थ:" or "व्यावहारिक अर्थ"
+                    .replace(Regex("(?i)प्रैक्टिकल मीनिंग\\s*:?\\s*"), "") // Remove "प्रैक्टिकल मीनिंग:" or "प्रैक्टिकल मीनिंग"
+                    .replace(Regex("(?i)सीख\\s*:?\\s*"), "") // Remove "सीख:" or "सीख"
+                    .replace(Regex("(?i)सबक\\s*:?\\s*"), "") // Remove "सबक:" or "सबक"
+                    .replace(Regex("(?i)महत्व\\s*:?\\s*"), "") // Remove "महत्व:" or "महत्व"
+                    .replace(Regex("(?i)अर्थ\\s*:?\\s*"), "") // Remove "अर्थ:" or "अर्थ"
+                    // Add natural pauses and conversational flow
+                    .replace(Regex("\\.\\s*"), ". ") // Ensure proper spacing after periods
+                    .replace(Regex(",\\s*"), ", ") // Ensure proper spacing after commas
                     .trim()
             }
         }

@@ -138,14 +138,17 @@ fun ShlokDetailScreen(
             // TTS Audio Player Section (Primary)
             item {
                 // Combine practical meaning with life lessons and examples for comprehensive audio
+                // Build text in a more natural, conversational way without headings
                 val comprehensivePracticalText = buildString {
-                    append(shlokData.practicalMeaning)
+                    if (shlokData.practicalMeaning.isNotEmpty()) {
+                        append(shlokData.practicalMeaning)
+                    }
                     if (shlokData.examples.isNotEmpty()) {
-                        append(" उदाहरण: ")
+                        if (isNotEmpty()) append(" ")
                         append(shlokData.examples)
                     }
                     if (shlokData.lifeLessons.isNotEmpty()) {
-                        append(" जीवन के सबक: ")
+                        if (isNotEmpty()) append(" ")
                         append(shlokData.lifeLessons)
                     }
                 }

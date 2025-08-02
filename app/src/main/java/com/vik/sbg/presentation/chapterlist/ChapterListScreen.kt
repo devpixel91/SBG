@@ -1,8 +1,7 @@
 package com.vik.sbg.presentation.chapterlist
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,27 +11,48 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.vik.sbg.domain.model.Chapter
 import com.vik.sbg.ui.components.*
 import com.vik.sbg.ui.theme.*
+import com.vik.sbg.util.PaymentManager
+import kotlinx.coroutines.delay
 
 @Composable
 fun ChapterListScreen(
-    viewModel: ChapterListViewModel,
+    viewModel: ChapterListViewModel = hiltViewModel(),
     onChapterClick: (Int) -> Unit
 ) {
     val chapters by viewModel.chapters.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
-
+    var showSubscriptionDialog by remember { mutableStateOf(false) }
+    
+    // Payment state from ViewModel
+    val isPremiumUser by viewModel.isPremiumUser.collectAsState()
+    val paymentStatus by viewModel.paymentStatus.collectAsState()
+    val context = LocalContext.current as android.app.Activity
+    // Check premium status on first load
     LaunchedEffect(Unit) {
         viewModel.fetchChapters()
+    }
+    
+    // Handle payment success
+    LaunchedEffect(paymentStatus) {
+        if (paymentStatus is PaymentManager.PaymentStatus.Success) {
+            delay(2000) // Show success message for 2 seconds
+            viewModel.resetPaymentStatus()
+            showSubscriptionDialog = false
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -45,7 +65,8 @@ fun ChapterListScreen(
             // Top Bar with Title
             TopBar(
                 title = "अध्यायों की सूची",
-                onPremiumClick = { /* TODO: Implement premium */ }
+                isPremiumUser = isPremiumUser,
+                onPremiumClick = { showSubscriptionDialog = true }
             )
             
             // Search Bar
@@ -54,8 +75,10 @@ fun ChapterListScreen(
                 onQueryChange = { searchQuery = it }
             )
             
-            // Ad Banner Placeholder (you can replace with actual ad)
-            AdBannerPlaceholder()
+            // Ad Banner Placeholder (only show if not premium)
+            if (!isPremiumUser) {
+                AdBannerPlaceholder()
+            }
             
             // Chapters List
             LazyColumn(
@@ -75,12 +98,24 @@ fun ChapterListScreen(
                 }
             }
         }
+        
+        // Subscription Dialog
+        SubscriptionDialog(
+            isVisible = showSubscriptionDialog,
+            onDismiss = { showSubscriptionDialog = false },
+            onSubscribe = { 
+                viewModel.startSubscriptionPayment(context)
+            },
+            paymentStatus = paymentStatus,
+            isPremiumUser = isPremiumUser
+        )
     }
 }
 
 @Composable
 private fun TopBar(
     title: String,
+    isPremiumUser: Boolean,
     onPremiumClick: () -> Unit
 ) {
     Surface(
@@ -110,7 +145,7 @@ private fun TopBar(
                 onClick = onPremiumClick,
                 shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White
+                    containerColor = if (isPremiumUser) Color.Green else Color.White
                 )
             ) {
                 Row(
@@ -118,17 +153,17 @@ private fun TopBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = "Premium",
-                        tint = PrimaryOrange,
+                        imageVector = if (isPremiumUser) Icons.Default.Check else Icons.Default.Star,
+                        contentDescription = if (isPremiumUser) "Premium Active" else "Premium",
+                        tint = if (isPremiumUser) Color.White else PrimaryOrange,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "No Ads",
+                        text = if (isPremiumUser) "Premium" else "No Ads",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = PrimaryOrange
+                        color = if (isPremiumUser) Color.White else PrimaryOrange
                     )
                 }
             }

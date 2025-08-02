@@ -2,6 +2,7 @@ package com.vik.sbg.util
 
 import android.app.Activity
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -22,6 +23,17 @@ import kotlinx.coroutines.runBlocking
 
 object AdManager {
     private const val TAG = "AdManager"
+    
+    // Check if we're in debug mode using ApplicationInfo
+    private fun isDebugBuild(context: Context): Boolean {
+        return (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    }
+    
+    // Check if user is premium
+    private fun isPremiumUser(context: Context): Boolean {
+        val sharedPrefs = context.getSharedPreferences("app_preferences", Context.MODE_PRIVATE)
+        return sharedPrefs.getBoolean("is_premium_user", false)
+    }
     
     // Ad Unit IDs from your AdMob account
     private const val BANNER_AD_UNIT_ID = "ca-app-pub-3043772905857105/3151783031"
@@ -47,6 +59,12 @@ object AdManager {
     private const val USE_TEST_ADS = false
     
     fun initializeAds(context: Context) {
+        // Skip ad initialization in debug builds or for premium users
+        if (isDebugBuild(context) || isPremiumUser(context)) {
+            Log.d(TAG, "Ads disabled in debug build or premium user")
+            return
+        }
+        
         MobileAds.initialize(context) { initializationStatus ->
             Log.d(TAG, "AdMob initialization status: $initializationStatus")
         }
@@ -58,6 +76,9 @@ object AdManager {
     }
     
     private fun loadInterstitialAd(context: Context) {
+        // Skip loading ads in debug builds or for premium users
+        if (isDebugBuild(context) || isPremiumUser(context)) return
+        
         val adRequest = AdRequest.Builder().build()
         val adUnitId = if (USE_TEST_ADS) TEST_INTERSTITIAL_AD_UNIT_ID else INTERSTITIAL_AD_UNIT_ID
         
@@ -102,6 +123,9 @@ object AdManager {
     }
     
     private fun loadRewardedAd(context: Context) {
+        // Skip loading ads in debug builds or for premium users
+        if (isDebugBuild(context) || isPremiumUser(context)) return
+        
         val adRequest = AdRequest.Builder().build()
         val adUnitId = if (USE_TEST_ADS) TEST_REWARDED_AD_UNIT_ID else REWARDED_AD_UNIT_ID
         
@@ -142,6 +166,9 @@ object AdManager {
     }
     
     private fun loadAppOpenAd(context: Context) {
+        // Skip loading ads in debug builds or for premium users
+        if (isDebugBuild(context) || isPremiumUser(context)) return
+        
         val adRequest = AdRequest.Builder().build()
         val adUnitId = if (USE_TEST_ADS) TEST_APP_OPEN_AD_UNIT_ID else APP_OPEN_AD_UNIT_ID
         
@@ -183,6 +210,13 @@ object AdManager {
     }
     
     fun showInterstitialAd(activity: Activity, onAdClosed: () -> Unit = {}) {
+        // Skip showing ads in debug builds or for premium users
+        if (isDebugBuild(activity) || isPremiumUser(activity)) {
+            Log.d(TAG, "Interstitial ad skipped in debug build or premium user")
+            onAdClosed()
+            return
+        }
+        
         if (interstitialAd != null && isAdLoaded) {
             interstitialAd?.show(activity)
         } else {
@@ -192,6 +226,14 @@ object AdManager {
     }
     
     fun showRewardedAd(activity: Activity, onRewarded: () -> Unit = {}, onAdClosed: () -> Unit = {}) {
+        // Skip showing ads in debug builds or for premium users
+        if (isDebugBuild(activity) || isPremiumUser(activity)) {
+            Log.d(TAG, "Rewarded ad skipped in debug build or premium user")
+            onRewarded()
+            onAdClosed()
+            return
+        }
+        
         if (rewardedAd != null) {
             rewardedAd?.show(activity) { rewardItem ->
                 Log.d(TAG, "User earned reward: ${rewardItem.amount}")
@@ -205,6 +247,12 @@ object AdManager {
     }
     
     fun showAppOpenAd(activity: Activity) {
+        // Skip showing ads in debug builds or for premium users
+        if (isDebugBuild(activity) || isPremiumUser(activity)) {
+            Log.d(TAG, "App open ad skipped in debug build or premium user")
+            return
+        }
+        
         if (appOpenAd != null && wasLoadTimeLessThanNHoursAgo(4)) {
             appOpenAd?.show(activity)
             appOpenAd = null
@@ -219,7 +267,9 @@ object AdManager {
         return dateDifference < numMilliSecondsPerHour * numHours
     }
     
-    fun getBannerAdUnitId(): String {
+    fun getBannerAdUnitId(context: Context): String {
+        // Return empty string in debug builds or for premium users to prevent banner ads
+        if (isDebugBuild(context) || isPremiumUser(context)) return ""
         return if (USE_TEST_ADS) TEST_BANNER_AD_UNIT_ID else BANNER_AD_UNIT_ID
     }
 }
@@ -227,16 +277,30 @@ object AdManager {
 @Composable
 fun BannerAd(
     modifier: Modifier = Modifier,
-    adUnitId: String = AdManager.getBannerAdUnitId()
+    adUnitId: String = ""
 ) {
     val context = LocalContext.current
+    
+    // Don't show banner ads in debug builds
+    if ((context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+        return
+    }
+    
+    val finalAdUnitId = if (adUnitId.isEmpty()) {
+        AdManager.getBannerAdUnitId(context)
+    } else {
+        adUnitId
+    }
+    
+    // Don't show if no ad unit ID
+    if (finalAdUnitId.isEmpty()) return
     
     AndroidView(
         modifier = modifier,
         factory = { context ->
             AdView(context).apply {
                 setAdSize(AdSize.BANNER)
-                this.adUnitId = adUnitId
+                this.adUnitId = finalAdUnitId
                 loadAd(AdRequest.Builder().build())
             }
         },
@@ -249,16 +313,30 @@ fun BannerAd(
 @Composable
 fun AdaptiveBannerAd(
     modifier: Modifier = Modifier,
-    adUnitId: String = AdManager.getBannerAdUnitId()
+    adUnitId: String = ""
 ) {
     val context = LocalContext.current
+    
+    // Don't show banner ads in debug builds
+    if ((context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+        return
+    }
+    
+    val finalAdUnitId = if (adUnitId.isEmpty()) {
+        AdManager.getBannerAdUnitId(context)
+    } else {
+        adUnitId
+    }
+    
+    // Don't show if no ad unit ID
+    if (finalAdUnitId.isEmpty()) return
     
     AndroidView(
         modifier = modifier,
         factory = { context ->
             AdView(context).apply {
                 setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, 320))
-                this.adUnitId = adUnitId
+                this.adUnitId = finalAdUnitId
                 loadAd(AdRequest.Builder().build())
             }
         },

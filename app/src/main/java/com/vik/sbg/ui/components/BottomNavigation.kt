@@ -33,6 +33,7 @@ data class BottomNavItem(
 fun EnhancedBottomNavigation(
     currentRoute: String,
     onItemClick: (String) -> Unit,
+    onSignOut: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val navItems = listOf(
@@ -55,6 +56,11 @@ fun EnhancedBottomNavigation(
             title = "अन्य ऍप्स",
             icon = Icons.Default.Download,
             route = "other_apps"
+        ),
+        BottomNavItem(
+            title = "प्रोफाइल",
+            icon = Icons.Default.Person,
+            route = "profile"
         )
     )
     
@@ -81,7 +87,13 @@ fun EnhancedBottomNavigation(
                 BottomNavItem(
                     item = item,
                     isSelected = currentRoute == item.route,
-                    onClick = { onItemClick(item.route) }
+                    onClick = { 
+                        if (item.route == "profile") {
+                            onSignOut()
+                        } else {
+                            onItemClick(item.route)
+                        }
+                    }
                 )
             }
         }

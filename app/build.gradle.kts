@@ -120,6 +120,9 @@ dependencies {
     implementation("com.razorpay:razorpay-java:1.4.3")
     implementation("com.razorpay:checkout:1.6.33")
 
+    // Google Sign-In
+    implementation("com.google.android.gms:play-services-auth:20.7.0")
+
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

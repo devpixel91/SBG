@@ -26,19 +26,22 @@ import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
 import com.vik.sbg.util.AdManager
 import com.vik.sbg.util.NotificationService
 import com.vik.sbg.util.PaymentManager
+import com.vik.sbg.util.AuthManager
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity(), PaymentResultListener {
     
     private lateinit var paymentManager: PaymentManager
+    private lateinit var authManager: AuthManager
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         
-        // Initialize payment manager
+        // Initialize managers
         paymentManager = PaymentManager(this)
+        authManager = AuthManager(this)
         
         // Handle notification intent
         handleNotificationIntent(intent)
@@ -58,8 +61,8 @@ class MainActivity : ComponentActivity(), PaymentResultListener {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     bottomBar = {
-                        // Only show bottom navigation when not on splash screen
-                        if (currentRoute != Routes.SPLASH) {
+                        // Only show bottom navigation when not on splash or login screen
+                        if (currentRoute != Routes.SPLASH && currentRoute != Routes.LOGIN) {
                             EnhancedBottomNavigation(
                                 currentRoute = currentRoute,
                                 onItemClick = { route ->
@@ -91,6 +94,13 @@ class MainActivity : ComponentActivity(), PaymentResultListener {
                                             }
                                         }
                                     }
+                                },
+                                onSignOut = {
+                                    // Sign out and navigate to login
+                                    authManager.signOut()
+                                    navHostController.navigate(Routes.LOGIN) {
+                                        popUpTo(0) { inclusive = true }
+                                    }
                                 }
                             )
                         }
@@ -104,7 +114,7 @@ class MainActivity : ComponentActivity(), PaymentResultListener {
                 
                 // Show app open ad when app starts (after splash)
                 LaunchedEffect(currentRoute) {
-                    if (currentRoute != Routes.SPLASH) {
+                    if (currentRoute != Routes.SPLASH && currentRoute != Routes.LOGIN) {
                         // Delay to ensure app is fully loaded
                         kotlinx.coroutines.delay(1000)
                         AdManager.showAppOpenAd(this@MainActivity)

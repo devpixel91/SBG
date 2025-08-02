@@ -12,7 +12,20 @@
           "package_name": "com.vik.sbg"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "948022986033-c7h255e8csv4f6mcmnp1mem70q8f88qp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.vik.sbg",
+            "certificate_hash": "d0d2eb43e91b2f195e8cc913dcb840bdfe8e1fc3"
+          }
+        },
+        {
+          "client_id": "948022986033-fieub9t4oontqthp69ofd4sujn6m40sb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAyNJpIV0TX8IY_FSdRHNvuLf1C3dj6xB4"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "948022986033-fieub9t4oontqthp69ofd4sujn6m40sb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

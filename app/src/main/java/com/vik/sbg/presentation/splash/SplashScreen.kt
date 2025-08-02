@@ -24,20 +24,24 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.vik.sbg.R
 import com.vik.sbg.ui.theme.PrimaryOrange
 import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
+import com.vik.sbg.util.AuthManager
 import kotlinx.coroutines.delay
 
 @Composable
 fun SplashScreen(
-    onSplashComplete: () -> Unit
+    onSplashComplete: (Boolean) -> Unit,
+    viewModel: SplashViewModel = hiltViewModel()
 ) {
     var startAnimation by remember { mutableStateOf(false) }
     var showText by remember { mutableStateOf(false) }
     var showSubtitle by remember { mutableStateOf(false) }
     
     val context = LocalContext.current
+    val isLoggedIn by viewModel.isLoggedIn.collectAsState()
     
     // Animation values
     val imageScale by animateFloatAsState(
@@ -94,14 +98,19 @@ fun SplashScreen(
     )
     
     LaunchedEffect(Unit) {
+        // Check authentication status
+        viewModel.checkLoginStatus()
+        
         delay(500)
         startAnimation = true
         delay(1000)
         showText = true
         delay(800)
         showSubtitle = true
-        delay(2000)
-        onSplashComplete()
+        delay(1000)
+        
+        // Complete splash and pass authentication status
+        onSplashComplete(isLoggedIn)
     }
     
     Box(

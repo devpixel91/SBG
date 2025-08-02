@@ -18,6 +18,7 @@ import com.vik.sbg.util.NotificationService
 import com.vik.sbg.util.AudioFileManager
 import com.vik.sbg.util.TTSAudioManager
 import com.vik.sbg.util.PaymentManager
+import com.vik.sbg.util.AuthManager
 import androidx.media3.exoplayer.ExoPlayer
 import dagger.Module
 import dagger.Provides
@@ -194,5 +195,13 @@ object AppModule {
         @ApplicationContext context: Context
     ): PaymentManager {
         return PaymentManager(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAuthManager(
+        @ApplicationContext context: Context
+    ): AuthManager {
+        return AuthManager(context)
     }
 }

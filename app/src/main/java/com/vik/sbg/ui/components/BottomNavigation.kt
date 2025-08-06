@@ -88,11 +88,7 @@ fun EnhancedBottomNavigation(
                     item = item,
                     isSelected = currentRoute == item.route,
                     onClick = { 
-                        if (item.route == "profile") {
-                            onSignOut()
-                        } else {
-                            onItemClick(item.route)
-                        }
+                        onItemClick(item.route)
                     }
                 )
             }

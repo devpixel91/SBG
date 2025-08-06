@@ -20,6 +20,8 @@ import com.vik.sbg.presentation.otherapps.OtherAppsViewModel
 import com.vik.sbg.presentation.splash.SplashScreen
 import com.vik.sbg.presentation.login.LoginScreen
 import com.vik.sbg.presentation.login.LoginViewModel
+import com.vik.sbg.presentation.profile.ProfileScreen
+import com.vik.sbg.presentation.profile.ProfileViewModel
 
 object Routes {
     const val SPLASH = "splash"
@@ -30,6 +32,7 @@ object Routes {
     const val FAVORITES = "favorites"
     const val DAILY_SHLOK = "daily_shlok"
     const val OTHER_APPS = "other_apps"
+    const val PROFILE = "profile"
 }
 
 @Composable
@@ -107,6 +110,18 @@ fun AppNavGraph(navController: NavHostController, modifier: androidx.compose.ui.
         composable(Routes.OTHER_APPS) {
             val vm: OtherAppsViewModel = hiltViewModel()
             OtherAppsScreen(viewModel = vm)
+        }
+        
+        composable(Routes.PROFILE) {
+            val vm: ProfileViewModel = hiltViewModel()
+            ProfileScreen(
+                viewModel = vm,
+                onSignOut = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.CHAPTER_LIST) { inclusive = true }
+                    }
+                }
+            )
         }
     }
 }

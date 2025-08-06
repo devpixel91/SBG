@@ -92,6 +92,11 @@ class MainActivity : ComponentActivity(), PaymentResultListener {
                                                     launchSingleTop = true
                                                 }
                                             }
+                                            Routes.PROFILE -> {
+                                                navHostController.navigate(Routes.PROFILE) {
+                                                    launchSingleTop = true
+                                                }
+                                            }
                                         }
                                     }
                                 },

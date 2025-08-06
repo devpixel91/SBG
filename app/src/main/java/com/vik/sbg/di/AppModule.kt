@@ -6,6 +6,7 @@ import com.vik.sbg.data.local.FavoriteShlokDao
 import com.vik.sbg.data.local.DailyShlokDao
 import com.vik.sbg.data.local.LocalDataSource
 import com.vik.sbg.data.remote.FirebaseDataSource
+import com.vik.sbg.data.remote.ProfileFirebaseService
 import com.vik.sbg.data.repository.ChapterRepositoryImpl
 import com.vik.sbg.data.repository.FavoritesRepositoryImpl
 import com.vik.sbg.data.repository.ShlokRepositoryImpl
@@ -19,6 +20,7 @@ import com.vik.sbg.util.AudioFileManager
 import com.vik.sbg.util.TTSAudioManager
 import com.vik.sbg.util.PaymentManager
 import com.vik.sbg.util.AuthManager
+import com.vik.sbg.util.ReadingProgressService
 import androidx.media3.exoplayer.ExoPlayer
 import dagger.Module
 import dagger.Provides
@@ -203,5 +205,19 @@ object AppModule {
         @ApplicationContext context: Context
     ): AuthManager {
         return AuthManager(context)
+    }
+    
+    @Provides
+    @Singleton
+    fun provideProfileFirebaseService(): ProfileFirebaseService {
+        return ProfileFirebaseService()
+    }
+    
+    @Provides
+    @Singleton
+    fun provideReadingProgressService(
+        @ApplicationContext context: Context
+    ): ReadingProgressService {
+        return ReadingProgressService(context)
     }
 }

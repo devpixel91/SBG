@@ -1,5 +1,6 @@
 package com.vik.sbg.presentation.shlokdetails
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vik.sbg.data.local.FavoriteShlok
@@ -16,6 +17,7 @@ import com.vik.sbg.util.AudioManager
 import com.vik.sbg.util.TTSAudioManager
 import com.vik.sbg.util.ReadingProgressService
 import com.vik.sbg.data.remote.ProfileFirebaseService
+import timber.log.Timber
 
 @HiltViewModel
 class ShlokDetailViewModel @Inject constructor(
@@ -79,13 +81,14 @@ class ShlokDetailViewModel @Inject constructor(
         // Sync with Firebase
         syncProgressWithFirebase()
     }
-    
+
     private fun syncProgressWithFirebase() {
+        Log.d("TAG", "recordReadingTime: ")
         viewModelScope.launch {
             val currentStreak = readingProgressService.getCurrentStreak()
             val totalShloksRead = readingProgressService.getTotalShloksRead()
             val totalReadingTime = readingProgressService.getTotalReadingTime()
-            
+            Timber.d("syncProgressWithFirebase: $currentStreak $totalShloksRead $totalReadingTime")
             // Update Firebase with current progress
             profileFirebaseService.updateReadingStreak(currentStreak)
             profileFirebaseService.updateShloksRead(totalShloksRead)

@@ -28,9 +28,19 @@ class ReadingProgressService @Inject constructor(
         private const val KEY_TOTAL_SHLOKS_READ = "total_shloks_read"
     }
     
+    // Safely read last_read_date even if legacy value was stored as Long (timestamp)
+    private fun readLastReadDateSafely(): String {
+        val raw = sharedPreferences.all[KEY_LAST_READ_DATE]
+        return when (raw) {
+            is String -> raw
+            is Long -> SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(raw))
+            else -> ""
+        }
+    }
+    
     fun recordShlokRead() {
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
-        val lastReadDate = sharedPreferences.getString(KEY_LAST_READ_DATE, "") ?: ""
+        val lastReadDate = readLastReadDateSafely()
         
         // Increment shloks read today
         val shloksReadToday = sharedPreferences.getInt(KEY_SHLOKS_READ_TODAY, 0) + 1
@@ -42,6 +52,9 @@ class ReadingProgressService @Inject constructor(
         
         // Update reading streak
         updateReadingStreak(today, lastReadDate)
+        
+        // Always persist last_read_date as String going forward
+        sharedPreferences.edit().putString(KEY_LAST_READ_DATE, today).apply()
         
         // Debug logging
         android.util.Log.d("ReadingProgress", "Shlok read recorded. Today: $today, LastRead: $lastReadDate, TotalRead: $totalShloksRead, TodayRead: $shloksReadToday")
@@ -120,7 +133,7 @@ class ReadingProgressService @Inject constructor(
     }
     
     fun getLastReadDate(): String {
-        return sharedPreferences.getString(KEY_LAST_READ_DATE, "") ?: ""
+        return readLastReadDateSafely()
     }
     
     fun resetDailyProgress() {

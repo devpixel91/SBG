@@ -42,6 +42,9 @@ class ReadingProgressService @Inject constructor(
         
         // Update reading streak
         updateReadingStreak(today, lastReadDate)
+        
+        // Debug logging
+        android.util.Log.d("ReadingProgress", "Shlok read recorded. Today: $today, LastRead: $lastReadDate, TotalRead: $totalShloksRead, TodayRead: $shloksReadToday")
     }
     
     private fun updateReadingStreak(today: String, lastReadDate: String) {

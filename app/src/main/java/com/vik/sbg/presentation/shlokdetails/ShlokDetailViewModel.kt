@@ -14,6 +14,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.vik.sbg.util.AudioManager
 import com.vik.sbg.util.TTSAudioManager
+import com.vik.sbg.util.ReadingProgressService
+import com.vik.sbg.data.remote.ProfileFirebaseService
 
 @HiltViewModel
 class ShlokDetailViewModel @Inject constructor(
@@ -21,6 +23,8 @@ class ShlokDetailViewModel @Inject constructor(
     private val addToFavoritesUseCase: AddToFavoritesUseCase,
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
     private val isFavoriteUseCase: IsFavoriteUseCase,
+    private val readingProgressService: ReadingProgressService,
+    private val profileFirebaseService: ProfileFirebaseService,
     val audioManager: AudioManager,
     val ttsAudioManager: TTSAudioManager
 ) : ViewModel() {
@@ -64,7 +68,32 @@ class ShlokDetailViewModel @Inject constructor(
         }
     }
     
-    private fun getChapterTitle(chapter: Int): String {
+    fun recordShlokRead() {
+        readingProgressService.recordShlokRead()
+        // Sync with Firebase
+        syncProgressWithFirebase()
+    }
+    
+    fun recordReadingTime() {
+        readingProgressService.recordReadingTime(1) // Record 1 minute of reading time
+        // Sync with Firebase
+        syncProgressWithFirebase()
+    }
+    
+    private fun syncProgressWithFirebase() {
+        viewModelScope.launch {
+            val currentStreak = readingProgressService.getCurrentStreak()
+            val totalShloksRead = readingProgressService.getTotalShloksRead()
+            val totalReadingTime = readingProgressService.getTotalReadingTime()
+            
+            // Update Firebase with current progress
+            profileFirebaseService.updateReadingStreak(currentStreak)
+            profileFirebaseService.updateShloksRead(totalShloksRead)
+            profileFirebaseService.updateReadingTime(totalReadingTime)
+        }
+    }
+    
+    fun getChapterTitle(chapter: Int): String {
         return when (chapter) {
             1 -> "अर्जुन विषाद योग"
             2 -> "सांख्य योग"

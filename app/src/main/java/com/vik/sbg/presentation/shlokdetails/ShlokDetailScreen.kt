@@ -39,6 +39,19 @@ fun ShlokDetailScreen(
         viewModel.fetchShlokDetail(chapter, shlokNumber)
         viewModel.checkIfFavorite(chapter, shlokNumber)
     }
+    
+    LaunchedEffect(chapter, shlokNumber) {
+        // Record shlok read when shlok data is loaded (only once per shlok)
+        shlok?.let {
+            viewModel.recordShlokRead()
+        }
+    }
+    
+    // Record reading time after user spends some time on the screen
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(30000) // Wait 30 seconds before recording reading time
+        viewModel.recordReadingTime()
+    }
 
     LazyColumn(
         modifier = Modifier

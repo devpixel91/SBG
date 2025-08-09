@@ -78,6 +78,15 @@ fun DailyShlokScreen(
             )
         } else {
             dailyShlokState.dailyShlok?.let { dailyShlok ->
+                // Record shlok read when daily shlok is displayed (only once per day)
+                LaunchedEffect(dailyShlok.chapterNumber, dailyShlok.shlokNumber) {
+                    viewModel.recordShlokRead()
+                }
+                
+                // Record reading time when user spends time on the screen
+                LaunchedEffect(Unit) {
+                    viewModel.recordReadingTime()
+                }
                 // Krishna and Arjuna Image - Complete Image with Rounded Corners
                 Card(
                     modifier = Modifier

@@ -14,13 +14,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.vik.sbg.util.ReadingProgressService
+import com.vik.sbg.data.remote.ProfileFirebaseService
 
 @HiltViewModel
 class DailyShlokViewModel @Inject constructor(
     private val getDailyShlokUseCase: GetDailyShlokUseCase,
     private val addToFavoritesUseCase: AddToFavoritesUseCase,
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
-    private val isFavoriteUseCase: IsFavoriteUseCase
+    private val isFavoriteUseCase: IsFavoriteUseCase,
+    private val readingProgressService: ReadingProgressService,
+    private val profileFirebaseService: ProfileFirebaseService
 ) : ViewModel() {
     
     private val _dailyShlokState = MutableStateFlow(DailyShlokState())
@@ -30,7 +34,7 @@ class DailyShlokViewModel @Inject constructor(
         loadDailyShlok()
     }
     
-    private fun loadDailyShlok() {
+    fun loadDailyShlok() {
         viewModelScope.launch {
             _dailyShlokState.value = _dailyShlokState.value.copy(isLoading = true)
             try {
@@ -82,6 +86,31 @@ class DailyShlokViewModel @Inject constructor(
     
     fun refreshDailyShlok() {
         loadDailyShlok()
+    }
+    
+    fun recordShlokRead() {
+        readingProgressService.recordShlokRead()
+        // Sync with Firebase
+        syncProgressWithFirebase()
+    }
+    
+    fun recordReadingTime() {
+        readingProgressService.recordReadingTime(1) // Record 1 minute of reading time
+        // Sync with Firebase
+        syncProgressWithFirebase()
+    }
+    
+    private fun syncProgressWithFirebase() {
+        viewModelScope.launch {
+            val currentStreak = readingProgressService.getCurrentStreak()
+            val totalShloksRead = readingProgressService.getTotalShloksRead()
+            val totalReadingTime = readingProgressService.getTotalReadingTime()
+            
+            // Update Firebase with current progress
+            profileFirebaseService.updateReadingStreak(currentStreak)
+            profileFirebaseService.updateShloksRead(totalShloksRead)
+            profileFirebaseService.updateReadingTime(totalReadingTime)
+        }
     }
 }
 

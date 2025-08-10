@@ -5,11 +5,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,70 +29,136 @@ import com.vik.sbg.domain.model.Chapter
 import com.vik.sbg.ui.components.*
 import com.vik.sbg.ui.theme.*
 import com.vik.sbg.util.PaymentManager
+import com.vik.sbg.util.SearchHelper
 import kotlinx.coroutines.delay
+import androidx.compose.ui.tooling.preview.Preview
+import com.vik.sbg.test.TestingFirebase
+import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
+import com.vik.sbg.ui.components.ParchmentBackground
+import com.vik.sbg.ui.components.AnimatedSearchBar
+import com.vik.sbg.ui.components.EnhancedChapterCard
+import com.vik.sbg.ui.components.SubscriptionDialog
 
 @Composable
 fun ChapterListScreen(
     viewModel: ChapterListViewModel = hiltViewModel(),
-    onChapterClick: (Int) -> Unit
+    onChapterClick: (chapter: Int) -> Unit
 ) {
     val chapters by viewModel.chapters.collectAsState()
-    var searchQuery by remember { mutableStateOf("") }
-    var showSubscriptionDialog by remember { mutableStateOf(false) }
-    
-    // Payment state from ViewModel
+    val searchQuery by viewModel.searchQuery.collectAsState()
+    val isSearching by viewModel.isSearching.collectAsState()
+    val searchResults by viewModel.searchResults.collectAsState()
     val isPremiumUser by viewModel.isPremiumUser.collectAsState()
     val paymentStatus by viewModel.paymentStatus.collectAsState()
-    val context = LocalContext.current as android.app.Activity
-    // Check premium status on first load
+    
+    val displayedChapters = viewModel.getDisplayedChapters()
+
     LaunchedEffect(Unit) {
         viewModel.fetchChapters()
     }
-    
-    // Handle payment success
-    LaunchedEffect(paymentStatus) {
-        if (paymentStatus is PaymentManager.PaymentStatus.Success) {
-            delay(2000) // Show success message for 2 seconds
-            viewModel.resetPaymentStatus()
-            showSubscriptionDialog = false
-        }
-    }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        // Beautiful background
-        ParchmentBackground()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        // Top Bar
+        TopBar(
+            title = "श्रीमद्भगवद्गीता",
+            isPremiumUser = isPremiumUser,
+            onPremiumClick = { /* Handle premium click */ }
+        )
         
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            // Top Bar with Title
-            TopBar(
-                title = "अध्यायों की सूची",
-                isPremiumUser = isPremiumUser,
-                onPremiumClick = { showSubscriptionDialog = true }
-            )
-            
-            // Search Bar
-            AnimatedSearchBar(
-                query = searchQuery,
-                onQueryChange = { searchQuery = it }
-            )
-            
-            // Ad Banner Placeholder (only show if not premium)
-            if (!isPremiumUser) {
-                AdBannerPlaceholder()
-            }
-            
-            // Chapters List
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = 100.dp) // Increased padding to account for bottom navigation
+        // Search Bar
+        AnimatedSearchBar(
+            query = searchQuery,
+            onQueryChange = { viewModel.onSearchQueryChange(it) },
+            placeholder = "अध्याय या श्लोक में सर्च करें...",
+            onClearClick = { viewModel.clearSearch() }
+        )
+        
+        // Ad Banner
+        AdBannerPlaceholder()
+        
+        // Search Status
+        if (searchQuery.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                itemsIndexed(chapters.filter { 
-                    searchQuery.isEmpty() || 
-                    it.title.contains(searchQuery, ignoreCase = true) ||
-                    it.chapter.toString().contains(searchQuery)
-                }) { index, chapter ->
+                Text(
+                    text = if (isSearching) "सर्च कर रहे हैं..." else "सर्च परिणाम",
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                )
+                
+                if (searchQuery.isNotEmpty()) {
+                    TextButton(
+                        onClick = { viewModel.clearSearch() }
+                    ) {
+                        Text("साफ़ करें")
+                    }
+                }
+            }
+        }
+
+        // Content
+        if (displayedChapters.isEmpty()) {
+            if (isSearching) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            } else if (searchQuery.isNotEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = "No Results",
+                            tint = Color.Gray,
+                            modifier = Modifier.size(64.dp)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "कोई परिणाम नहीं मिला",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.Gray
+                        )
+                        Text(
+                            text = "'$searchQuery' के लिए कोई अध्याय नहीं मिला",
+                            fontSize = 14.sp,
+                            color = Color.Gray,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
+                }
+            } else {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 100.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                itemsIndexed(displayedChapters) { index, chapter ->
                     EnhancedChapterCard(
                         chapter = chapter,
                         index = index,
@@ -98,17 +167,37 @@ fun ChapterListScreen(
                 }
             }
         }
-        
-        // Subscription Dialog
+    }
+
+    // Subscription Dialog
+    if (paymentStatus == PaymentManager.PaymentStatus.Success && !isPremiumUser) {
         SubscriptionDialog(
-            isVisible = showSubscriptionDialog,
-            onDismiss = { showSubscriptionDialog = false },
-            onSubscribe = { 
-                viewModel.startSubscriptionPayment(context)
-            },
+            isVisible = true,
             paymentStatus = paymentStatus,
-            isPremiumUser = isPremiumUser
+            isPremiumUser = isPremiumUser,
+            onDismiss = { viewModel.resetPaymentStatus() },
+            onSubscribe = { viewModel.startSubscriptionPayment() }
         )
+    }
+}
+
+@Preview(showBackground = true, name = "Chapter List - Preview")
+@Composable
+fun ChapterListScreenPreview() {
+    ShreemadBhagwatGeetaTheme {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TopBar(title = "अध्यायों की सूची", isPremiumUser = false, onPremiumClick = {})
+            LazyColumn(modifier = Modifier.weight(1f)) {
+                itemsIndexed(
+                    listOf(
+                        Chapter(chapter = 1, title = "अर्जुन विषाद योग", totalShlok = 47),
+                        Chapter(chapter = 2, title = "सांख्य योग", totalShlok = 72)
+                    )
+                ) { index, chapter ->
+                    EnhancedChapterCard(chapter = chapter, index = index, onClick = {})
+                }
+            }
+        }
     }
 }
 
@@ -139,34 +228,6 @@ private fun TopBar(
                 fontWeight = FontWeight.Bold,
                 color = Color.White
             )
-            
-            // Premium Button
-            Button(
-                onClick = onPremiumClick,
-                shape = RoundedCornerShape(20.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isPremiumUser) Color.Green else Color.White
-                )
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = if (isPremiumUser) Icons.Default.Check else Icons.Default.Star,
-                        contentDescription = if (isPremiumUser) "Premium Active" else "Premium",
-                        tint = if (isPremiumUser) Color.White else PrimaryOrange,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = if (isPremiumUser) "Premium" else "No Ads",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isPremiumUser) Color.White else PrimaryOrange
-                    )
-                }
-            }
         }
     }
 }
@@ -193,10 +254,14 @@ private fun AdBannerPlaceholder() {
                 tint = PrimaryOrange,
                 modifier = Modifier.size(24.dp)
             )
-            
+
             Spacer(modifier = Modifier.width(8.dp))
-            
-            Column(modifier = Modifier.weight(1f)) {
+
+            Column(modifier = Modifier
+                .weight(1f)
+                .clickable {
+                    TestingFirebase.readFromFirebase()
+                }) {
                 Text(
                     text = "350+ Free games!",
                     fontSize = 14.sp,
@@ -209,9 +274,11 @@ private fun AdBannerPlaceholder() {
                     color = WarmBrown
                 )
             }
-            
+
             Button(
-                onClick = { /* TODO: Handle ad click */ },
+                onClick = {
+                    TestingFirebase.writeOnFirebase()
+                },
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PrimaryOrange

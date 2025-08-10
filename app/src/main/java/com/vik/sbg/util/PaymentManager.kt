@@ -68,6 +68,13 @@ class PaymentManager @Inject constructor(
         }
     }
     
+    fun startSubscriptionPayment() {
+        // For now, just set loading status - actual payment will be handled by the UI
+        _paymentStatus.value = PaymentStatus.Loading
+        // In a real implementation, you might want to navigate to a payment screen
+        // or use a different approach that doesn't require immediate Activity context
+    }
+    
     fun handlePaymentSuccess(paymentId: String) {
         Log.d(TAG, "Payment successful: $paymentId")
         _paymentStatus.value = PaymentStatus.Success

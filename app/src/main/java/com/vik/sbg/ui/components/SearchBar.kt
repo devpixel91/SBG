@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,6 +28,7 @@ fun EnhancedSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     placeholder: String = "श्लोक एवं व्याख्या सर्च करें",
+    onClearClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var isFocused by remember { mutableStateOf(false) }
@@ -85,6 +87,22 @@ fun EnhancedSearchBar(
                     }
                 }
             )
+            
+            // Clear button
+            if (query.isNotEmpty() && onClearClick != null) {
+                Spacer(modifier = Modifier.width(12.dp))
+                IconButton(
+                    onClick = onClearClick,
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Clear search",
+                        tint = PrimaryOrange,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
         }
     }
 }
@@ -94,6 +112,7 @@ fun AnimatedSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     placeholder: String = "श्लोक एवं व्याख्या सर्च करें",
+    onClearClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var isVisible by remember { mutableStateOf(false) }
@@ -116,7 +135,8 @@ fun AnimatedSearchBar(
         EnhancedSearchBar(
             query = query,
             onQueryChange = onQueryChange,
-            placeholder = placeholder
+            placeholder = placeholder,
+            onClearClick = onClearClick
         )
     }
 }
@@ -126,6 +146,7 @@ fun CompactSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     placeholder: String = "सर्च करें...",
+    onClearClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -179,6 +200,22 @@ fun CompactSearchBar(
                     }
                 }
             )
+            
+            // Clear button
+            if (query.isNotEmpty() && onClearClick != null) {
+                Spacer(modifier = Modifier.width(8.dp))
+                IconButton(
+                    onClick = onClearClick,
+                    modifier = Modifier.size(20.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Clear search",
+                        tint = PrimaryOrange,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
         }
     }
 } 

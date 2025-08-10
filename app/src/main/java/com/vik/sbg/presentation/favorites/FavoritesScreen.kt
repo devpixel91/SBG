@@ -23,6 +23,10 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.vik.sbg.data.local.FavoriteShlok
 import com.vik.sbg.ui.theme.PrimaryOrange
+import androidx.compose.ui.tooling.preview.Preview
+import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
+import com.vik.sbg.util.SearchHelper
+import com.vik.sbg.ui.components.CompactSearchBar
 
 @Composable
 fun FavoritesScreen(
@@ -30,6 +34,7 @@ fun FavoritesScreen(
     onShlokClick: (chapter: Int, shlok: Int) -> Unit
 ) {
     val favoritesState by viewModel.favoritesState.collectAsState()
+    var searchQuery by remember { mutableStateOf("") }
     
     Column(
         modifier = Modifier
@@ -71,6 +76,13 @@ fun FavoritesScreen(
             }
         }
         
+        // Search Bar
+        CompactSearchBar(
+            query = searchQuery,
+            onQueryChange = { searchQuery = it },
+            placeholder = "पसंदीदा श्लोक में सर्च करें..."
+        )
+        
         // Favorites List
         if (favoritesState.favorites.isEmpty()) {
             Box(
@@ -103,12 +115,18 @@ fun FavoritesScreen(
                 }
             }
         } else {
+            val filteredFavorites = if (searchQuery.isEmpty()) {
+                favoritesState.favorites
+            } else {
+                SearchHelper.searchFavorites(favoritesState.favorites, searchQuery)
+            }
+            
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 100.dp), // Added bottom padding for bottom nav
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(favoritesState.favorites) { favorite ->
+                items(filteredFavorites) { favorite ->
                     FavoriteShlokCard(
                         favorite = favorite,
                         onShlokClick = onShlokClick,
@@ -215,3 +233,95 @@ private fun formatTimestamp(timestamp: Long): String {
     val formatter = java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale("hi"))
     return formatter.format(date)
 } 
+
+@Preview(showBackground = true, name = "Favorites - Empty State")
+@Composable
+fun FavoritesScreenEmptyPreview() {
+    ShreemadBhagwatGeetaTheme {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            // Header
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = PrimaryOrange
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Favorite,
+                        contentDescription = "Favorites",
+                        tint = Color.White,
+                        modifier = Modifier.size(32.dp)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "मेरे पसंदीदा श्लोक",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                    Text(
+                        text = "आपके द्वारा सेव किए गए श्लोक",
+                        fontSize = 14.sp,
+                        color = Color.White.copy(alpha = 0.8f)
+                    )
+                }
+            }
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = "कोई पसंदीदा श्लोक नहीं", color = Color.Gray)
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Favorites - With Items")
+@Composable
+fun FavoritesScreenWithItemsPreview() {
+    ShreemadBhagwatGeetaTheme {
+        val sample = listOf(
+            FavoriteShlok(
+                chapterNumber = 1,
+                shlokNumber = 1,
+                shlokText = "धृतराष्ट्र उवाच — धर्मक्षेत्रे...",
+                shlokMeaning = "धृतराष्ट्र बोले — ...",
+                chapterTitle = "अर्जुन विषाद योग",
+                timestamp = System.currentTimeMillis()
+            ),
+            FavoriteShlok(
+                chapterNumber = 2,
+                shlokNumber = 47,
+                shlokText = "कर्मण्येवाधिकारस्ते...",
+                shlokMeaning = "तुम्हारा अधिकार कर्म करने में है...",
+                chapterTitle = "सांख्य योग",
+                timestamp = System.currentTimeMillis() - 86400000
+            )
+        )
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(sample) { fav ->
+                FavoriteShlokCard(
+                    favorite = fav,
+                    onShlokClick = { _, _ -> },
+                    onRemoveClick = {}
+                )
+            }
+        }
+    }
+}

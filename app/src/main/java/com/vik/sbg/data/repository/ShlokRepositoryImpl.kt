@@ -18,4 +18,8 @@ class ShlokRepositoryImpl(
     override suspend fun getShlokDetail(chapter: Int, shlokNumber: Int): Shlok? {
         return dataSource.getShlokDetail(chapter, shlokNumber)
     }
+    
+    override suspend fun searchShloksInChapter(chapter: Int, query: String): List<Shlok> {
+        return dataSource.searchShloksInChapter(chapter, query)
+    }
 }

@@ -24,6 +24,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.vik.sbg.ui.components.ParchmentBackground
 import com.vik.sbg.ui.theme.PrimaryOrange
 import com.vik.sbg.util.AuthManager
+import androidx.compose.ui.tooling.preview.Preview
+import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
 
 @Composable
 fun LoginScreen(
@@ -196,6 +198,27 @@ fun LoginScreen(
                 }
                 else -> {}
             }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Login - Preview")
+@Composable
+fun LoginScreenPreview() {
+    ShreemadBhagwatGeetaTheme {
+        // Preview static layout by bypassing ViewModel actions
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            FeatureItem(icon = Icons.Default.Book, text = "Complete 18 Chapters")
+            Spacer(modifier = Modifier.height(8.dp))
+            FeatureItem(icon = Icons.Default.Headphones, text = "Audio Recitations")
+            Spacer(modifier = Modifier.height(8.dp))
+            FeatureItem(icon = Icons.Default.Star, text = "Daily Shlok Wisdom")
         }
     }
 }

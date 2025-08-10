@@ -1,5 +1,6 @@
 package com.vik.sbg.presentation.profile
 
+import android.util.Log
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -29,6 +30,8 @@ import coil.compose.AsyncImage
 import com.vik.sbg.ui.theme.*
 import com.vik.sbg.ui.components.*
 import com.vik.sbg.util.AuthManager
+import androidx.compose.ui.tooling.preview.Preview
+import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
 
 @Composable
 fun ProfileScreen(
@@ -44,6 +47,8 @@ fun ProfileScreen(
         // Load profile data when user authentication state changes
         if (currentUser != null) {
             viewModel.loadProfileData()
+        } else {
+            Log.d("TAG", "ProfileScreen: curent user is null")
         }
     }
     
@@ -142,6 +147,44 @@ fun ProfileScreen(
                 
                 Spacer(modifier = Modifier.height(100.dp)) // Extra space for bottom navigation
             }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Profile - Logged Out")
+@Composable
+fun ProfileScreenLoggedOutPreview() {
+    ShreemadBhagwatGeetaTheme {
+        // Minimal static preview showing logged out state; avoids Hilt
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(imageVector = Icons.Default.Person, contentDescription = null, tint = PrimaryOrange)
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text = "प्रोफाइल देखने के लिए लॉगिन करें")
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Profile - Progress Cards")
+@Composable
+fun ProfileScreenProgressPreview() {
+    ShreemadBhagwatGeetaTheme {
+        Column(modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)) {
+            ProgressBarsCard(
+                profileData = ProfileData(
+                    readingStreak = 2,
+                    shloksRead = 120,
+                    totalReadingTime = 10,
+                    completedChapters = listOf(1,2,3)
+                )
+            )
         }
     }
 }

@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 
 @Singleton
 class AuthManager @Inject constructor(
@@ -53,6 +55,8 @@ class AuthManager @Inject constructor(
             .requestEmail()
             .requestProfile()
             .requestId()
+            // Request ID token for FirebaseAuth using the default web client id from google-services
+            .requestIdToken(context.getString(com.vik.sbg.R.string.default_web_client_id))
             .build()
         
         googleSignInClient = GoogleSignIn.getClient(context, gso)
@@ -81,15 +85,29 @@ class AuthManager @Inject constructor(
             val task = GoogleSignIn.getSignedInAccountFromIntent(data)
             val account = task.getResult(ApiException::class.java)
             
-            // Successfully signed in
-            _currentUser.value = account
-            _isLoggedIn.value = true
-            _authState.value = AuthState.Success
-            
-            // Save user info to SharedPreferences
-            saveUserInfo(account)
-            
-            Log.d(TAG, "Sign in successful: ${account.email}")
+            // Sign in to Firebase using Google credential
+            val idToken = account.idToken
+            if (idToken.isNullOrEmpty()) {
+                _authState.value = AuthState.Error("Missing Google ID token for Firebase auth")
+                Log.e(TAG, "Missing ID token; ensure requestIdToken is configured and SHA-1 is added in Firebase console")
+                return
+            }
+            val credential = GoogleAuthProvider.getCredential(idToken, null)
+            FirebaseAuth.getInstance().signInWithCredential(credential)
+                .addOnCompleteListener { result ->
+                    if (result.isSuccessful) {
+                        // Successfully signed in
+                        _currentUser.value = account
+                        _isLoggedIn.value = true
+                        _authState.value = AuthState.Success
+                        // Save user info to SharedPreferences
+                        saveUserInfo(account)
+                        Log.d(TAG, "Firebase sign in successful: ${account.email}")
+                    } else {
+                        _authState.value = AuthState.Error("Firebase sign in failed")
+                        Log.e(TAG, "Firebase sign in failed", result.exception)
+                    }
+                }
             
         } catch (e: ApiException) {
             // Sign in failed
@@ -109,6 +127,8 @@ class AuthManager @Inject constructor(
             
             Log.d(TAG, "User signed out")
         }
+        // Also sign out from Firebase
+        FirebaseAuth.getInstance().signOut()
     }
     
     private fun saveUserInfo(account: GoogleSignInAccount) {

@@ -10,8 +10,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.*
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,6 +30,10 @@ import androidx.compose.ui.unit.sp
 import com.vik.sbg.domain.model.Shlok
 import com.vik.sbg.ui.components.*
 import com.vik.sbg.ui.theme.*
+import com.vik.sbg.util.SearchHelper
+import androidx.compose.ui.tooling.preview.Preview
+import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
+import androidx.compose.ui.text.style.TextAlign
 
 @Composable
 fun ShlokListScreen(
@@ -36,7 +42,11 @@ fun ShlokListScreen(
     onShlokClick: (Int) -> Unit
 ) {
     val shloks by viewModel.shloks.collectAsState()
-    var searchQuery by remember { mutableStateOf("") }
+    val searchQuery by viewModel.searchQuery.collectAsState()
+    val isSearching by viewModel.isSearching.collectAsState()
+    val searchResults by viewModel.searchResults.collectAsState()
+    
+    val displayedShloks = viewModel.getDisplayedShloks()
 
     LaunchedEffect(Unit) {
         viewModel.fetchShloks(chapter)
@@ -55,26 +65,114 @@ fun ShlokListScreen(
             // Search Bar
             CompactSearchBar(
                 query = searchQuery,
-                onQueryChange = { searchQuery = it },
-                placeholder = "श्लोक सर्च करें..."
+                onQueryChange = { viewModel.onSearchQueryChange(it) },
+                placeholder = "श्लोक में सर्च करें...",
+                onClearClick = { viewModel.clearSearch() }
             )
             
-            // Shloks List
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = 16.dp)
-            ) {
-                itemsIndexed(shloks.filter { 
-                    searchQuery.isEmpty() || 
-                    it.text.contains(searchQuery, ignoreCase = true) ||
-                    it.number.toString().contains(searchQuery)
-                }) { index, shlok ->
-                    EnhancedShlokCard(
-                        shlok = shlok,
-                        chapter = chapter,
-                        index = index,
-                        onClick = { onShlokClick(shlok.number) }
+            // Search Status
+            if (searchQuery.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (isSearching) "सर्च कर रहे हैं..." else "सर्च परिणाम",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
+                    
+                    if (searchQuery.isNotEmpty()) {
+                        TextButton(
+                            onClick = { viewModel.clearSearch() }
+                        ) {
+                            Text("साफ़ करें")
+                        }
+                    }
+                }
+            }
+            
+            // Shloks List
+            if (displayedShloks.isEmpty()) {
+                if (isSearching) {
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                } else if (searchQuery.isNotEmpty()) {
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "No Results",
+                                tint = Color.Gray,
+                                modifier = Modifier.size(64.dp)
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text(
+                                text = "कोई परिणाम नहीं मिला",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color.Gray
+                            )
+                            Text(
+                                text = "'$searchQuery' के लिए कोई श्लोक नहीं मिला",
+                                fontSize = 14.sp,
+                                color = Color.Gray,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(16.dp)
+                            )
+                        }
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(bottom = 16.dp)
+                ) {
+                    itemsIndexed(displayedShloks) { index, shlok ->
+                        EnhancedShlokCard(
+                            shlok = shlok,
+                            chapter = chapter,
+                            index = index,
+                            onClick = { onShlokClick(shlok.number) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Shlok List - Preview")
+@Composable
+fun ShlokListScreenPreview() {
+    ShreemadBhagwatGeetaTheme {
+        Column(modifier = Modifier.fillMaxSize()) {
+            ChapterTopBar(chapter = 1)
+            LazyColumn(modifier = Modifier.weight(1f)) {
+                itemsIndexed(listOf(
+                    com.vik.sbg.domain.model.Shlok(number = 1, text = "धर्मक्षेत्रे कुरुक्षेत्रे..."),
+                    com.vik.sbg.domain.model.Shlok(number = 2, text = "सञ्जय उवाच...")
+                )) { index, shlok ->
+                    EnhancedShlokCard(shlok = shlok, chapter = 1, index = index, onClick = {})
                 }
             }
         }
@@ -105,12 +203,12 @@ private fun ChapterTopBar(chapter: Int) {
             Spacer(modifier = Modifier.width(16.dp))
             
             Column {
-                Text(
-                    text = "अध्याय $chapter",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
+                // Text(
+                //     text = "अध्याय $chapter",
+                //     fontSize = 18.sp,
+                //     fontWeight = FontWeight.Bold,
+                //     color = Color.White
+                // )
                 Text(
                     text = "श्लोकों की सूची",
                     fontSize = 14.sp,
@@ -202,28 +300,28 @@ fun EnhancedShlokCard(
                 
                 Spacer(modifier = Modifier.height(8.dp))
                 
-                // Chapter indicator
-                Surface(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(
-                                    PrimaryOrange.copy(alpha = 0.2f),
-                                    SecondaryOrange.copy(alpha = 0.2f)
-                                )
-                            )
-                        ),
-                    color = androidx.compose.ui.graphics.Color.Transparent
-                ) {
-                    Text(
-                        text = "अध्याय $chapter",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = PrimaryOrange,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
+                // Chapter indicator - Hidden for now
+                // Surface(
+                //     modifier = Modifier
+                //         .clip(RoundedCornerShape(8.dp))
+                //         .background(
+                //             brush = Brush.horizontalGradient(
+                //                 colors = listOf(
+                //                     PrimaryOrange.copy(alpha = 0.2f),
+                //                     SecondaryOrange.copy(alpha = 0.2f)
+                //                 )
+                //             )
+                //         ),
+                //     color = androidx.compose.ui.graphics.Color.Transparent
+                // ) {
+                //     Text(
+                //         text = "अध्याय $chapter",
+                //         fontSize = 10.sp,
+                //         fontWeight = FontWeight.Medium,
+                //         color = PrimaryOrange,
+                //         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                //     )
+                // }
             }
             
             Spacer(modifier = Modifier.width(8.dp))

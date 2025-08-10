@@ -209,8 +209,10 @@ object AppModule {
     
     @Provides
     @Singleton
-    fun provideProfileFirebaseService(): ProfileFirebaseService {
-        return ProfileFirebaseService()
+    fun provideProfileFirebaseService(
+        authManager: AuthManager
+    ): ProfileFirebaseService {
+        return ProfileFirebaseService(authManager)
     }
     
     @Provides

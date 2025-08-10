@@ -20,7 +20,7 @@ object PracticalExamplesDatabase {
             chapter == 2 && shlokNumber == 47 -> "यह श्लोक हमें सिखाता है कि हमें अपने कर्म पर ध्यान देना चाहिए, फल पर नहीं। जब हम सिर्फ परिणाम के बारे में सोचते हैं, तो हम तनाव में आ जाते हैं।"
             chapter == 3 && shlokNumber == 35 -> "हर व्यक्ति का अपना स्वभाव होता है। हमें दूसरों को अपने अनुसार बदलने की कोशिश नहीं करनी चाहिए।"
             chapter == 4 && shlokNumber == 11 -> "जैसे-जैसे लोग भगवान की ओर मुड़ते हैं, वैसे-वैसे भगवान भी उनकी ओर मुड़ते हैं। यह श्लोक हमें सिखाता है कि हमारी सोच और कर्म हमारे जीवन को निर्धारित करते हैं।"
-            else -> "इस श्लोक का व्यावहारिक अर्थ यह है कि हमें अपने जीवन में धर्म के मार्ग पर चलना चाहिए और अपने कर्तव्यों का पालन करना चाहिए।"
+            else -> ""
         }
     }
     
@@ -110,13 +110,7 @@ object PracticalExamplesDatabase {
                     category = ExampleCategory.PROFESSIONAL_LIFE
                 )
             )
-            else -> listOf(
-                ShlokExample(
-                    title = "दैनिक जीवन में",
-                    description = "हर दिन अपने कर्तव्यों का पालन करें और धर्म के मार्ग पर चलें।",
-                    category = ExampleCategory.DAILY_CHALLENGES
-                )
-            )
+            else -> emptyList()
         }
         
         // Ensure all examples have valid data
@@ -166,11 +160,7 @@ object PracticalExamplesDatabase {
                 "हर व्यक्ति के स्वभाव का सम्मान करें",
                 "विविधता को स्वीकार करें"
             )
-            else -> listOf(
-                "धर्म के मार्ग पर चलें",
-                "अपने कर्तव्यों का पालन करें",
-                "दूसरों की भलाई के लिए काम करें"
-            )
+            else -> emptyList()
         }
     }
 } 

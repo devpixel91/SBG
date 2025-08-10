@@ -1,5 +1,6 @@
 package com.vik.sbg.presentation.profile
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -10,13 +11,14 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.vik.sbg.data.remote.ProfileFirebaseService
 import com.vik.sbg.util.ReadingProgressService
+import timber.log.Timber
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val profileFirebaseService: ProfileFirebaseService,
     private val readingProgressService: ReadingProgressService
 ) : ViewModel() {
-    
+    private val TAG = "ProfileViewModel"
     private val _profileData = MutableStateFlow(ProfileData())
     val profileData: StateFlow<ProfileData> = _profileData.asStateFlow()
     
@@ -29,10 +31,12 @@ class ProfileViewModel @Inject constructor(
             try {
                 profileFirebaseService.getProfileData().collect { profileData ->
                     _profileData.value = profileData
+                    Timber.tag(TAG).d("loadProfileData: ${profileData.readingStreak}")
                 }
             } catch (e: Exception) {
                 // Handle any errors gracefully
                 _profileData.value = ProfileData()
+                Timber.tag(TAG).d("loadProfileData: ${e.message}")
             }
         }
     }

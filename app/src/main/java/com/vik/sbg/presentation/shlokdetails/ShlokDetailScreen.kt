@@ -24,6 +24,8 @@ import com.vik.sbg.ui.components.AudioPlayerCard
 import com.vik.sbg.ui.components.TTSAudioPlayerCard
 import com.vik.sbg.util.AudioManager
 import javax.inject.Inject
+import androidx.compose.ui.tooling.preview.Preview
+import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
 
 @Composable
 fun ShlokDetailScreen(
@@ -49,7 +51,7 @@ fun ShlokDetailScreen(
     
     // Record reading time after user spends some time on the screen
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(30000) // Wait 30 seconds before recording reading time
+        kotlinx.coroutines.delay(10000) // Wait 30 seconds before recording reading time
         viewModel.recordReadingTime()
     }
 
@@ -251,6 +253,42 @@ fun ShlokDetailScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(color = PrimaryOrange)
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Shlok Detail - Preview")
+@Composable
+fun ShlokDetailScreenPreview() {
+    ShreemadBhagwatGeetaTheme {
+        // Static preview of core cards without VM
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
+            item {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = PrimaryOrange)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(text = "अध्याय 1, श्लोक 1", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text(text = "अर्जुन विषाद योग", color = Color.White.copy(alpha = 0.9f))
+                    }
+                }
+            }
+            item {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Column(modifier = Modifier.padding(20.dp)) {
+                        Text(text = "संस्कृत श्लोक", color = Color.Gray)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(text = "धर्मक्षेत्रे कुरुक्षेत्रे...", textAlign = TextAlign.Center)
+                    }
                 }
             }
         }

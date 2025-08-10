@@ -38,6 +38,8 @@ import com.vik.sbg.ui.components.EnhancedLoadingScreen
 import com.vik.sbg.ui.components.ErrorState
 import com.vik.sbg.ui.components.HeaderCard
 import com.vik.sbg.ui.components.InteractiveCard
+import com.vik.sbg.ui.components.CompactSearchBar
+import com.vik.sbg.util.SearchHelper
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -48,6 +50,7 @@ fun DailyShlokScreen(
 ) {
     val dailyShlokState by viewModel.dailyShlokState.collectAsState()
     val context = LocalContext.current
+    var searchQuery by remember { mutableStateOf("") }
     
     Box(
         modifier = Modifier.fillMaxSize()
@@ -66,7 +69,12 @@ fun DailyShlokScreen(
             subtitle = "${getTodayDate()}\nभगवद्गीता से प्रेरित दैनिक ज्ञान"
         )
         
-
+        // Search Bar
+        CompactSearchBar(
+            query = searchQuery,
+            onQueryChange = { searchQuery = it },
+            placeholder = "श्लोक में सर्च करें..."
+        )
         
         // Daily Shlok Content
         if (dailyShlokState.isLoading) {

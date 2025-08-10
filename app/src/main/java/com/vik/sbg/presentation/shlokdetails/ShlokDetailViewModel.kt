@@ -72,6 +72,9 @@ class ShlokDetailViewModel @Inject constructor(
     
     fun recordShlokRead() {
         readingProgressService.recordShlokRead()
+        viewModelScope.launch {
+            try { profileFirebaseService.incrementShloksRead() } catch (_: Exception) {}
+        }
         // Sync with Firebase
         syncProgressWithFirebase()
     }

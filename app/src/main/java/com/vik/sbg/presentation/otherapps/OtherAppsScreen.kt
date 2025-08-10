@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.vik.sbg.ui.theme.PrimaryOrange
+import androidx.compose.ui.tooling.preview.Preview
+import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
 
 @Composable
 fun OtherAppsScreen(
@@ -235,3 +237,11 @@ data class OtherApp(
     val downloads: String,
     val playStoreUrl: String
 ) 
+
+@Preview(showBackground = true, name = "Other Apps - Preview")
+@Composable
+fun OtherAppsScreenPreview() {
+    ShreemadBhagwatGeetaTheme {
+        OtherAppsScreen()
+    }
+}

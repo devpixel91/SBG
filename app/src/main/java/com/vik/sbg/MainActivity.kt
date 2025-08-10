@@ -18,21 +18,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.NavDestination.Companion.hierarchy
-import com.razorpay.PaymentResultListener
+
 import com.vik.sbg.presentation.AppNavGraph
 import com.vik.sbg.presentation.Routes
 import com.vik.sbg.ui.components.EnhancedBottomNavigation
 import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
 import com.vik.sbg.util.AdManager
 import com.vik.sbg.util.NotificationService
-import com.vik.sbg.util.PaymentManager
+
 import com.vik.sbg.util.AuthManager
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity(), PaymentResultListener {
+class MainActivity : ComponentActivity() {
     
-    private lateinit var paymentManager: PaymentManager
+
     private lateinit var authManager: AuthManager
     
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,7 +40,6 @@ class MainActivity : ComponentActivity(), PaymentResultListener {
         enableEdgeToEdge()
         
         // Initialize managers
-        paymentManager = PaymentManager(this)
         authManager = AuthManager(this)
         
         // Handle notification intent
@@ -132,16 +131,7 @@ class MainActivity : ComponentActivity(), PaymentResultListener {
         }
     }
     
-    // Payment Result Listener Implementation
-    override fun onPaymentSuccess(paymentId: String?) {
-        paymentId?.let {
-            paymentManager.handlePaymentSuccess(it)
-        }
-    }
-    
-    override fun onPaymentError(errorCode: Int, errorMessage: String?) {
-        paymentManager.handlePaymentError(errorCode, errorMessage ?: "Unknown error")
-    }
+
     
     private fun handleNotificationIntent(intent: android.content.Intent) {
         if (intent.getBooleanExtra("open_daily_shlok", false)) {

@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.vik.sbg.domain.model.Chapter
 import com.vik.sbg.domain.usecase.GetChaptersUseCase
 import com.vik.sbg.domain.usecase.SearchChaptersByShlokUseCase
-import com.vik.sbg.util.PaymentManager
+
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -14,8 +14,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ChapterListViewModel @Inject constructor(
     private val getChaptersUseCase: GetChaptersUseCase,
-    private val searchChaptersByShlokUseCase: SearchChaptersByShlokUseCase,
-    private val paymentManager: PaymentManager
+    private val searchChaptersByShlokUseCase: SearchChaptersByShlokUseCase
 ) : ViewModel() {
 
     private val _chapters = MutableStateFlow<List<Chapter>>(emptyList())
@@ -30,13 +29,7 @@ class ChapterListViewModel @Inject constructor(
     private val _searchResults = MutableStateFlow<List<Chapter>>(emptyList())
     val searchResults: StateFlow<List<Chapter>> = _searchResults
 
-    // Payment state
-    val isPremiumUser: StateFlow<Boolean> = paymentManager.isPremiumUser
-    val paymentStatus: StateFlow<PaymentManager.PaymentStatus> = paymentManager.paymentStatus
 
-    init {
-        checkPremiumStatus()
-    }
 
     fun fetchChapters() {
         viewModelScope.launch {
@@ -84,15 +77,5 @@ class ChapterListViewModel @Inject constructor(
         }
     }
 
-    fun checkPremiumStatus() {
-        paymentManager.checkPremiumStatus()
-    }
 
-    fun startSubscriptionPayment() {
-        paymentManager.startSubscriptionPayment()
-    }
-
-    fun resetPaymentStatus() {
-        paymentManager.resetPaymentStatus()
-    }
 }

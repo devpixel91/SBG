@@ -28,7 +28,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.vik.sbg.domain.model.Chapter
 import com.vik.sbg.ui.components.*
 import com.vik.sbg.ui.theme.*
-import com.vik.sbg.util.PaymentManager
+
 import com.vik.sbg.util.SearchHelper
 import kotlinx.coroutines.delay
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,7 +37,7 @@ import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
 import com.vik.sbg.ui.components.ParchmentBackground
 import com.vik.sbg.ui.components.AnimatedSearchBar
 import com.vik.sbg.ui.components.EnhancedChapterCard
-import com.vik.sbg.ui.components.SubscriptionDialog
+
 
 @Composable
 fun ChapterListScreen(
@@ -48,8 +48,7 @@ fun ChapterListScreen(
     val searchQuery by viewModel.searchQuery.collectAsState()
     val isSearching by viewModel.isSearching.collectAsState()
     val searchResults by viewModel.searchResults.collectAsState()
-    val isPremiumUser by viewModel.isPremiumUser.collectAsState()
-    val paymentStatus by viewModel.paymentStatus.collectAsState()
+
     
     val displayedChapters = viewModel.getDisplayedChapters()
 
@@ -64,9 +63,7 @@ fun ChapterListScreen(
     ) {
         // Top Bar
         TopBar(
-            title = "श्रीमद्भगवद्गीता",
-            isPremiumUser = isPremiumUser,
-            onPremiumClick = { /* Handle premium click */ }
+            title = "श्रीमद्भगवद्गीता"
         )
         
         // Search Bar
@@ -169,16 +166,7 @@ fun ChapterListScreen(
         }
     }
 
-    // Subscription Dialog
-    if (paymentStatus == PaymentManager.PaymentStatus.Success && !isPremiumUser) {
-        SubscriptionDialog(
-            isVisible = true,
-            paymentStatus = paymentStatus,
-            isPremiumUser = isPremiumUser,
-            onDismiss = { viewModel.resetPaymentStatus() },
-            onSubscribe = { viewModel.startSubscriptionPayment() }
-        )
-    }
+
 }
 
 @Preview(showBackground = true, name = "Chapter List - Preview")
@@ -186,7 +174,7 @@ fun ChapterListScreen(
 fun ChapterListScreenPreview() {
     ShreemadBhagwatGeetaTheme {
         Column(modifier = Modifier.fillMaxSize()) {
-            TopBar(title = "अध्यायों की सूची", isPremiumUser = false, onPremiumClick = {})
+            TopBar(title = "अध्यायों की सूची")
             LazyColumn(modifier = Modifier.weight(1f)) {
                 itemsIndexed(
                     listOf(
@@ -203,9 +191,7 @@ fun ChapterListScreenPreview() {
 
 @Composable
 private fun TopBar(
-    title: String,
-    isPremiumUser: Boolean,
-    onPremiumClick: () -> Unit
+    title: String
 ) {
     Surface(
         modifier = Modifier

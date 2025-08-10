@@ -116,9 +116,7 @@ dependencies {
     implementation("androidx.media3:media3-session:1.2.1")
     implementation("androidx.media3:media3-ui:1.2.1")
 
-    // Razorpay Payment Integration
-    implementation("com.razorpay:razorpay-java:1.4.3")
-    implementation("com.razorpay:checkout:1.6.33")
+
 
     // Google Sign-In
     implementation("com.google.android.gms:play-services-auth:20.7.0")

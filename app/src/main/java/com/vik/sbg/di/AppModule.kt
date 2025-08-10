@@ -18,7 +18,7 @@ import com.vik.sbg.util.DailyShlokService
 import com.vik.sbg.util.NotificationService
 import com.vik.sbg.util.AudioFileManager
 import com.vik.sbg.util.TTSAudioManager
-import com.vik.sbg.util.PaymentManager
+
 import com.vik.sbg.util.AuthManager
 import com.vik.sbg.util.ReadingProgressService
 import androidx.media3.exoplayer.ExoPlayer
@@ -191,13 +191,7 @@ object AppModule {
         return ExoPlayer.Builder(context).build()
     }
 
-    @Provides
-    @Singleton
-    fun providePaymentManager(
-        @ApplicationContext context: Context
-    ): PaymentManager {
-        return PaymentManager(context)
-    }
+
 
     @Provides
     @Singleton

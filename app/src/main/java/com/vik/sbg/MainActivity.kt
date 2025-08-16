@@ -18,6 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.NavDestination.Companion.hierarchy
+import android.util.Log
+import android.content.Context
+import kotlinx.coroutines.launch
 
 import com.vik.sbg.presentation.AppNavGraph
 import com.vik.sbg.presentation.Routes
@@ -25,6 +28,7 @@ import com.vik.sbg.ui.components.EnhancedBottomNavigation
 import com.vik.sbg.ui.theme.ShreemadBhagwatGeetaTheme
 import com.vik.sbg.util.AdManager
 import com.vik.sbg.util.NotificationService
+import com.vik.sbg.util.FirebaseDataUploader
 
 import com.vik.sbg.util.AuthManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -125,7 +129,32 @@ class MainActivity : ComponentActivity() {
                         
                         // Schedule daily notifications
                         NotificationService.scheduleDailyNotification(this@MainActivity)
+                        
+                        // Upload Geeta data to Firebase (only once)
+                        uploadGeetaDataToFirebase()
                     }
+                }
+            }
+        }
+    }
+    
+    private fun uploadGeetaDataToFirebase() {
+        // Check if data has already been uploaded
+        val sharedPrefs = getSharedPreferences("app_preferences", Context.MODE_PRIVATE)
+        val isDataUploaded = sharedPrefs.getBoolean("geeta_data_uploaded", false)
+        
+        if (!isDataUploaded) {
+            // Upload data in background
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                try {
+                    val uploader = FirebaseDataUploader(this@MainActivity)
+                    uploader.uploadAllData()
+                    
+                    // Mark as uploaded
+                    sharedPrefs.edit().putBoolean("geeta_data_uploaded", true).apply()
+                    Log.d("MainActivity", "Geeta data uploaded to Firebase successfully")
+                } catch (e: Exception) {
+                    Log.e("MainActivity", "Error uploading Geeta data to Firebase", e)
                 }
             }
         }

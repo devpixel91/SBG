@@ -18,6 +18,7 @@ import com.vik.sbg.util.DailyShlokService
 import com.vik.sbg.util.NotificationService
 import com.vik.sbg.util.AudioFileManager
 import com.vik.sbg.util.TTSAudioManager
+import com.vik.sbg.util.GeetaDataCache
 
 import com.vik.sbg.util.AuthManager
 import com.vik.sbg.util.ReadingProgressService
@@ -51,8 +52,10 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideFirebaseDataSource(): FirebaseDataSource {
-        return FirebaseDataSource()
+    fun provideFirebaseDataSource(
+        @ApplicationContext context: Context
+    ): FirebaseDataSource {
+        return FirebaseDataSource(context)
     }
 
     @Provides
@@ -215,5 +218,13 @@ object AppModule {
         @ApplicationContext context: Context
     ): ReadingProgressService {
         return ReadingProgressService(context)
+    }
+    
+    @Provides
+    @Singleton
+    fun provideGeetaDataCache(
+        @ApplicationContext context: Context
+    ): GeetaDataCache {
+        return GeetaDataCache(context)
     }
 }
